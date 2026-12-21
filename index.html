@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>glo: creator-inspired style for your goal and budget</title>
+<meta name="description" content="glo is a style app for teens that brings creator-inspired hair, skincare, makeup and outfits into one place.">
+<meta name="theme-color" content="#eeebe6">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Shared drawings. Each one is used in several places below. -->
+<svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+  <symbol id="tee" viewBox="0 0 60 60"><path d="M21 9 7 17l5 13 6-3v24h24V27l6 3 5-13-14-8c-3 6-15 6-18 0Z"/></symbol>
+  <symbol id="dress" viewBox="0 0 60 60"><path d="M22 6v8c0 6-3 8-3 13L10 53h40l-9-26c0-5-3-7-3-13V6M22 14c4 4 12 4 16 0M19 27h22"/></symbol>
+  <symbol id="bottle" viewBox="0 0 60 60"><path d="M25 21v-8h10v8M30 13V7h-9M20 21h20a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V25a4 4 0 0 1 4-4Z"/><path d="M16 32h28v12H16Z" class="band"/></symbol>
+  <symbol id="lipstick" viewBox="0 0 60 60"><path d="M25 28V14l10-6v20" class="tip"/><path d="M22 28h16v9H22ZM19 37h22v16H19Z"/></symbol>
+  <symbol id="brush" viewBox="0 0 60 60"><path d="M27 34h6l2 17a5 5 0 0 1-10 0Z"/><rect x="18" y="5" width="24" height="29" rx="11"/><path d="M25 14v11M30 12v15M35 14v11"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 20C5 15 3 12 3 8.500a4.500 4.500 0 0 1 9-1 4.500 4.500 0 0 1 9 1C21 12 19 15 12 20Z"/></symbol>
+  <symbol id="person" viewBox="0 0 80 80">
+    <path class="hair" d="M20 58C15 24 24 12 40 12s25 12 20 46Z"/>
+    <path class="top" d="M10 80c1-14 10-19 22-20h16c12 1 21 6 22 20Z"/>
+    <path class="skin" d="M34 48v12c0 7 12 7 12 0V48"/>
+    <path class="skin" d="M27 34c0-3 1-5 2-7 8 1 15-1 19-5 3 3 5 7 5 12 0 11-6 18-13 18s-13-7-13-18Z"/>
+    <path class="line" d="M34 38h.01M46 38h.01M36 45c2 2 6 2 8 0"/>
+  </symbol>
+</svg>
+
+<header class="top wrap">
+  <nav aria-label="Main">
+    <a href="#how">How it works</a>
+    <a href="#features">Features</a>
+    <a href="#creators">Creators</a>
+    <a href="#about">About</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1>glo</h1>
+        <p class="lead">Creator-inspired hair, skincare, makeup and outfits that fit your goal and budget.</p>
+        <a class="btn" href="#join">Join the list</a>
+      </div>
+      <svg class="art tote" viewBox="0 0 400 430" role="img" aria-label="Drawing of a striped beach tote holding a sun hat, a pump bottle, a hairbrush and a lipstick">
+        <path class="back" d="M122 206C122 70 278 70 278 206"/>
+        <g class="item i1"><g transform="rotate(16 296 160)"><ellipse class="shell" cx="292" cy="166" rx="74" ry="24"/><path class="shell" d="M250 163c0-62 84-62 84 0-14 12-70 12-84 0Z"/><path class="blush" d="M249 150c18 11 68 11 86 0l-1 13c-14 12-70 12-84 0Z"/></g></g>
+        <g class="item i2"><use href="#bottle" class="glass" x="70" y="72" width="140" height="140" transform="rotate(-8 140 140)"/></g>
+        <g class="item i3"><use href="#brush" class="shell" x="146" y="88" width="126" height="126" transform="rotate(5 209 151)"/></g>
+        <g class="item i4"><use href="#lipstick" class="shell" x="40" y="118" width="100" height="100" transform="rotate(-14 90 168)"/></g>
+        <path class="shell" d="M46 200h308l-26 196a16 16 0 0 1-16 14H88a16 16 0 0 1-16-14Z"/>
+        <path class="glass" d="M54.500 264h291l-6 44h-279ZM66.400 352h267.200L328 396a16 16 0 0 1-16 14H88a16 16 0 0 1-16-14Z"/>
+        <path class="strap" d="M122 262v-50C122 96 278 96 278 212v50"/>
+        <path class="strap-in" d="M122 262v-50C122 96 278 96 278 212v50"/>
+        <path class="line" d="M117 254h10M273 254h10"/>
+      </svg>
+    </div>
+    <svg class="wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46C180 6 330 6 520 40s350 40 540 8 270-34 380-8v50H0Z"/></svg>
+  </section>
+
+  <section id="how" class="how">
+    <div class="wrap">
+      <h2>From “where do I start?” to a full tote</h2>
+      <ol class="steps">
+        <li>
+          <svg class="art" viewBox="0 0 200 140" aria-hidden="true"><rect class="shell" x="28" y="16" width="144" height="108" rx="18"/><use href="#heart" class="blush" x="44" y="30" width="26" height="26"/><path class="line" d="M82 38h66M82 50h40"/><path class="line" d="M48 92h104"/><path class="thick" d="M48 92h58"/><circle class="glass" cx="108" cy="92" r="13"/></svg>
+          <div><h3>Set a goal and budget</h3><p>Say what you’re after, like an easy school look, and what you want to spend.</p></div>
+        </li>
+        <li>
+          <svg class="art" viewBox="0 0 200 140" aria-hidden="true"><circle class="shell" cx="70" cy="70" r="50"/><circle class="blush" cx="130" cy="70" r="50"/><path class="glass" d="M100 30a50 50 0 0 1 0 80 50 50 0 0 1 0-80Z"/><use href="#heart" class="shell" x="85" y="55" width="30" height="30"/><circle class="line" cx="70" cy="70" r="50"/></svg>
+          <div><h3>Match with a creator</h3><p>Find someone whose style lines up with your goal, so you can skip the endless scroll.</p></div>
+        </li>
+        <li>
+          <svg class="art" viewBox="0 0 200 140" aria-hidden="true"><use href="#lipstick" class="shell" x="52" y="8" width="58" height="58" transform="rotate(-10 81 37)"/><use href="#bottle" class="shell" x="92" y="4" width="64" height="64" transform="rotate(8 124 36)"/><path class="shell" d="M44 60h112l-9 60a8 8 0 0 1-8 7H61a8 8 0 0 1-8-7Z"/><path class="blush" d="M47.500 84h105l-3 20h-99Z"/><path class="line" d="M74 78V58c0-34 52-34 52 0v20"/></svg>
+          <div><h3>Fill your tote</h3><p>Add the hair, skincare, makeup and clothing picks you like to your beach-tote basket.</p></div>
+        </li>
+        <li>
+          <svg class="art" viewBox="0 0 200 140" aria-hidden="true"><rect class="shell" x="30" y="22" width="66" height="90" rx="14" transform="rotate(-6 63 67)"/><rect class="shell" x="104" y="22" width="66" height="90" rx="14" transform="rotate(6 137 67)"/><use href="#tee" class="blush" x="38" y="34" width="50" height="50" transform="rotate(-6 63 60)"/><use href="#dress" class="glass" x="112" y="34" width="50" height="50" transform="rotate(6 137 60)"/><circle class="blush" cx="152" cy="110" r="19"/><path class="line" d="m143 110 6 7 12-13"/></svg>
+          <div><h3>Get friends’ votes</h3><p>Can’t decide between two looks? Let your friends weigh in before you choose.</p></div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>What’s in the app</h2>
+      <p class="sub">Here’s what we’re planning. The drawings are examples, not screenshots.</p>
+      <div class="features">
+        <article class="f-shell">
+          <svg class="art" viewBox="0 0 320 200" aria-hidden="true"><rect class="sand" x="30" y="24" width="260" height="160" rx="22"/><circle class="glass" cx="82" cy="74" r="32"/><svg x="54" y="46" width="56" height="58" viewBox="8 6 64 66"><use href="#person" width="80" height="80"/></svg><path class="line" d="M130 64h90M130 80h58"/><g class="shell"><rect x="50" y="120" width="66" height="50" rx="10"/><rect x="127" y="120" width="66" height="50" rx="10"/><rect x="204" y="120" width="66" height="50" rx="10"/></g><use href="#brush" class="blush" x="63" y="125" width="40" height="40"/><use href="#bottle" class="glass" x="140" y="125" width="40" height="40"/><use href="#tee" class="blush" x="217" y="125" width="40" height="40"/></svg>
+          <h3>Creator profiles</h3><p>See a creator’s hair, skincare, makeup and clothing picks together, instead of hunting through old posts.</p>
+        </article>
+        <article class="f-glass">
+          <svg class="art" viewBox="0 0 320 200" aria-hidden="true"><rect class="shell" x="82" y="16" width="156" height="176" rx="22"/><svg x="82" y="16" width="156" height="176" viewBox="0 0 156 176"><use href="#person" x="6" y="30" width="144" height="146"/></svg><rect class="line" x="82" y="16" width="156" height="176" rx="22"/><path class="line" d="M62 46V26a14 14 0 0 1 6-10M258 46V26a14 14 0 0 0-6-10M62 160v18a14 14 0 0 0 6 10M258 160v18a14 14 0 0 1-6 10"/><g transform="rotate(-7 160 66)"><ellipse class="sand" cx="160" cy="77" rx="60" ry="11"/><path class="sand" d="M126 75c0-50 68-50 68 0-12 7-56 7-68 0Z"/><path class="blush" d="M126 65c14 7 54 7 68 0v10c-12 7-56 7-68 0Z"/></g></svg>
+          <h3>Photo try-on</h3><p>Preview a look on your own photo before you decide it’s for you.</p>
+        </article>
+        <article class="f-blush">
+          <svg class="art" viewBox="0 0 320 200" aria-hidden="true"><rect class="shell" x="58" y="20" width="204" height="164" rx="22"/><circle class="sand" cx="96" cy="58" r="16"/><circle class="glass" cx="120" cy="58" r="16"/><circle class="blush" cx="144" cy="58" r="16"/><path class="line" d="M178 52h58M178 64h34"/><path class="line" d="M80 104h88M80 130h88M80 156h88"/><circle class="glass" cx="140" cy="104" r="9"/><circle class="glass" cx="104" cy="130" r="9"/><circle class="glass" cx="126" cy="156" r="9"/><use href="#dress" class="blush" x="178" y="92" width="72" height="72"/></svg>
+          <h3>Custom style profile</h3><p>Your goal, budget and favorites in one place, so picks start from you.</p>
+        </article>
+        <article class="f-shell">
+          <svg class="art" viewBox="0 0 320 200" aria-hidden="true"><rect class="glass" x="36" y="20" width="114" height="130" rx="20"/><rect class="blush" x="170" y="20" width="114" height="130" rx="20"/><use href="#tee" class="shell" x="50" y="40" width="86" height="86"/><use href="#dress" class="shell" x="184" y="40" width="86" height="86"/><circle class="shell" cx="160" cy="85" r="19"/><path class="line" d="M153 85h14M162 79l6 6-6 6M158 79l-6 6 6 6"/><g class="blush"><use href="#heart" x="52" y="162" width="26" height="26"/><use href="#heart" x="80" y="162" width="26" height="26"/><use href="#heart" x="108" y="162" width="26" height="26"/></g><use href="#heart" class="blush" x="214" y="162" width="26" height="26"/></svg>
+          <h3>Friend voting</h3><p>Put looks side by side and see which one your friends would pick.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="creators" class="creators">
+    <div class="wrap creators-grid">
+      <div>
+        <h2>For creators</h2>
+        <p class="lead">Your followers already ask where things are from. glo could give you one place to answer, and a way to earn from it.</p>
+        <p class="note">Creator earnings are still being planned. We’ll share rates and terms before anyone signs up, and paid picks would be clearly labeled.</p>
+      </div>
+      <dl>
+        <div><dt>Share your picks</dt><dd>Build a profile with the products and outfits you really use, sorted by goal and budget.</dd></div>
+        <div><dt>Get matched</dt><dd>Reach people who are looking for your kind of style.</dd></div>
+        <div><dt>Earn money</dt><dd>You could earn a commission when someone buys something you picked.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="join" class="join">
+    <div class="wrap join-grid">
+      <div>
+        <h2>Join the list</h2>
+        <p class="lead">Be one of the first to hear when glo is ready.</p>
+      </div>
+      <div class="panel">
+        <!-- DEMO: no action and no field names, and the button only works once script.js is running. -->
+        <form id="signup" novalidate>
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="email-error demo-note">
+          <p class="error" id="email-error" hidden></p>
+          <label class="check"><input id="age" type="checkbox" required aria-describedby="age-error"><span>I’m 13 or older</span></label>
+          <p class="error" id="age-error" hidden></p>
+          <button class="btn" type="submit" disabled>Join the list</button>
+          <p class="demo" id="demo-note"><strong>This is a demo.</strong> Your email isn’t sent or saved.</p>
+          <noscript><p class="demo">The demo form needs JavaScript turned on.</p></noscript>
+        </form>
+        <div id="done" tabindex="-1" hidden>
+          <h3>That’s how signing up will work</h3>
+          <p>Because this is a demo, your email wasn’t sent or saved, and you haven’t been added to a list.</p>
+          <button class="btn quiet" type="button" id="again">Back to the form</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap about-grid">
+      <div>
+        <h2>About glo</h2>
+        <p>glo is a style app for teens who want influencer-inspired looks without spending hours searching. It brings hair, skincare, makeup and clothing into one place, and starts with your goal and what you can spend.</p>
+      </div>
+      <div id="privacy">
+        <h2>Privacy</h2>
+        <p>This demo page doesn’t collect anything. The form doesn’t send or save what you type. We don’t use cookies, analytics or ads here.</p>
+        <p>Before real sign-ups open, we’ll publish a full privacy policy and ask for a parent’s permission where it’s required.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span class="mark">glo</span>
+  <a href="#privacy">Privacy</a>
+  <a href="#main">Back to top</a>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
