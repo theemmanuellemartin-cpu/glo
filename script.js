@@ -46,3 +46,16 @@ document.getElementById("again").addEventListener("click", () => {
 });
 
 form.querySelector("button").disabled = false;
+
+// Highlight the bottom button for the section in the middle of the screen.
+const sectionWatcher = new IntersectionObserver((entries) => {
+  for (const { target, isIntersecting } of entries) {
+    const link = document.querySelector(`nav a[href="#${target.id}"]`);
+    if (isIntersecting) link.setAttribute("aria-current", "true");
+    else link.removeAttribute("aria-current");
+  }
+}, { rootMargin: "-50% 0px" });
+document.querySelectorAll("main > section").forEach((section) => sectionWatcher.observe(section));
+
+// Lets the installed app open without a connection. See sw.js.
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");

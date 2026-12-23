@@ -2,10 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>glo: creator-inspired style for your goal and budget</title>
 <meta name="description" content="glo is a style app for teens that brings creator-inspired hair, skincare, makeup and outfits into one place.">
 <meta name="theme-color" content="#eeebe6">
+<!-- Phone app setup. "use-credentials" lets the manifest load while the site is private. -->
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="glo">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -19,6 +24,12 @@
   <symbol id="lipstick" viewBox="0 0 60 60"><path d="M25 28V14l10-6v20" class="tip"/><path d="M22 28h16v9H22ZM19 37h22v16H19Z"/></symbol>
   <symbol id="brush" viewBox="0 0 60 60"><path d="M27 34h6l2 17a5 5 0 0 1-10 0Z"/><rect x="18" y="5" width="24" height="29" rx="11"/><path d="M25 14v11M30 12v15M35 14v11"/></symbol>
   <symbol id="heart" viewBox="0 0 24 24"><path d="M12 20C5 15 3 12 3 8.500a4.500 4.500 0 0 1 9-1 4.500 4.500 0 0 1 9 1C21 12 19 15 12 20Z"/></symbol>
+  <!-- Icons for the bottom buttons on phones -->
+  <symbol id="tab-home" viewBox="0 0 24 24"><path d="m3.500 11 8.500-7 8.500 7M6 9.500V20h12V9.500M10 20v-6h4v6"/></symbol>
+  <symbol id="tab-how" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10M4.500 6h.01M4.500 12h.01M4.500 18h.01"/></symbol>
+  <symbol id="tab-features" viewBox="0 0 24 24"><path d="M9 4 3 7.500l2 5 2.500-1V20h9v-8.500l2.500 1 2-5L15 4c-1 2.500-5 2.500-6 0Z"/></symbol>
+  <symbol id="tab-creators" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20.500c.5-5 4-6.500 8-6.500s7.500 1.500 8 6.500"/></symbol>
+  <symbol id="tab-join" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7.500 8 6 8-6"/></symbol>
   <symbol id="person" viewBox="0 0 80 80">
     <path class="hair" d="M20 58C15 24 24 12 40 12s25 12 20 46Z"/>
     <path class="top" d="M10 80c1-14 10-19 22-20h16c12 1 21 6 22 20Z"/>
@@ -30,15 +41,18 @@
 
 <header class="top wrap">
   <nav aria-label="Main">
-    <a href="#how">How it works</a>
-    <a href="#features">Features</a>
-    <a href="#creators">Creators</a>
-    <a href="#about">About</a>
+    <!-- "bar-only" shows in the phone's bottom buttons, "site-only" on larger screens. -->
+    <a class="bar-only" href="#home"><svg aria-hidden="true"><use href="#tab-home"/></svg>Home</a>
+    <a href="#how"><svg aria-hidden="true"><use href="#tab-how"/></svg>How it works</a>
+    <a href="#features"><svg aria-hidden="true"><use href="#tab-features"/></svg>Features</a>
+    <a href="#creators"><svg aria-hidden="true"><use href="#tab-creators"/></svg>Creators</a>
+    <a class="site-only" href="#about">About</a>
+    <a class="bar-only" href="#join"><svg aria-hidden="true"><use href="#tab-join"/></svg>Join</a>
   </nav>
 </header>
 
 <main id="main">
-  <section class="hero">
+  <section id="home" class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <h1>glo</h1>
@@ -169,8 +183,9 @@
 
 <footer class="wrap">
   <span class="mark">glo</span>
+  <a class="bar-only" href="#about">About</a>
   <a href="#privacy">Privacy</a>
-  <a href="#main">Back to top</a>
+  <a class="site-only" href="#main">Back to top</a>
 </footer>
 <script src="script.js"></script>
 </body>
