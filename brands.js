@@ -36,7 +36,7 @@ const BRANDS = (() => {
   /* ---------- Loading ---------- */
   async function load() {
     const u = ACCOUNT.user(); if (!u) { me = null; if (on()) render(); return; }
-    try { const d = await MEMBER.api("brand"); if (ACCOUNT.user()?.id === u.id) set(d); } catch { failed = true; if (on()) render(); }
+    try { const d = await MEMBER.api("brand"); if (ACCOUNT.user()?.id === u.id) set(d); } catch (e) { failed = e; if (on()) render(); }
   }
   function set(d) {
     const was = me?.status; me = d; failed = false; if (approved() && was === "checking") toast("Your brand is in. Welcome.");
@@ -75,7 +75,7 @@ const BRANDS = (() => {
   function outside() {
     const title = "<h1>Bring your brand to glo</h1>";
     if (!ACCOUNT.user()) return `${intro("")}<div class="row gap">${btn("Make an account to apply", "brandjoin", "create")}${btn("Log in", "brandjoin", "login", "quiet")}</div><p class="fine">Use your work email if you have one. If it ends in your website’s name, you can skip a step.</p>`;
-    if (failed) return `${title}<p class="banner">We couldn’t load this. ${btn("Try again", "brandagain", "", "small")}</p>`;
+    if (failed) return `${title}<div class="banner"><p>We couldn’t load this.</p>${ACCOUNT.trouble(failed, "brandagain", "brands")}</div>`;
     if (!me) return `${title}<p>Loading.</p>`;
     if (me.status === "removed") return `${title}<p class="banner">Your brand is no longer on glo. Your products, deals and messages are hidden.</p>`;
     if (me.status === "declined" && !(editing && new Date(me.again) <= new Date())) return `<h1>Not this time</h1><p class="lead">The glo team decided not to add your brand right now.</p>${new Date(me.again) <= new Date() ? btn("Apply again", "brandedit") : `<p class="banner">You can apply again on ${day(me.again)}.</p>`}`;

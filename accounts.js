@@ -145,13 +145,19 @@ const ACCOUNT = (() => {
   }
   const settings = () => (user ? `<section class="account"><h2>Your account</h2><p class="lo-sensitive">Logged in with ${esc(user.email)}.</p><div class="row" id="accountrow">${btn("Log out", "logout", "", "small")}${btn("Delete my account", "askdelete", "", "small quiet")}</div></section>` : "");
 
+  // Why something didn't load, and the button that helps. "back" is the page to return to after logging in: studio or brands.
+  const trouble = (e, again, back = "") => (e.status === 401
+    ? `<p>Your login ran out. Log in again to carry on.</p>${btn("Log in again", "relogin", back, "small")}`
+    : `<p>${esc(e.status ? e.message : "Check your connection and try again.")}</p>${btn("Try again", again, "", "small")}`);
+  async function relogin(back) { if (back) STUDIO.plan(back); await logout(true); setTimeout(() => show("login"), 50); }
+
   document.addEventListener("input", (e) => { if (e.target.closest("#entryform")) { showError(e.target, ""); if (e.target.id === "dob") parentMode(); } });
   document.addEventListener("submit", (e) => { if (e.target.id === "entryform") { e.preventDefault(); send(e.target); } });
 
   return {
-    start, settings, user: () => user, ready: () => { if (!ready) { ready = true; resume(); } },
+    start, settings, trouble, user: () => user, ready: () => { if (!ready) { ready = true; resume(); } },
     actions: {
-      entry: show, entryback() { render(); }, logout: () => logout(), delete: remove,
+      entry: show, entryback() { render(); }, logout: () => logout(), relogin, delete: remove,
       askdelete() { $("#accountrow").innerHTML = `<p>This removes your account, style answers, totes, questions and game progress for good, and ends any membership right away.${STUDIO.approved() ? " Your creator page, answers waiting to be read and chat messages go too." : ""}${BRANDS.approved() ? " Your brand, its products and its deals go too." : ""}${STUDIO.approved() || BRANDS.approved() ? " So do your messages with brands or creators." : ""}</p>${btn("Yes, delete it", "delete", "", "small")}${btn("Keep it", "keepaccount", "", "small quiet")}`; $("#accountrow button").focus(); },
       keepaccount() { render(); },
     },

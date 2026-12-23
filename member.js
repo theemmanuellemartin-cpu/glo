@@ -14,7 +14,7 @@ const MEMBER = (() => {
     await Identity.refreshSession().catch(() => null); // logins last an hour, so renew it first if needed
     const r = await fetch(`/api/${path}`, { method, headers: body ? { "content-type": "application/json" } : {}, body: body && JSON.stringify(body) });
     const data = r.headers.get("content-type")?.includes("json") ? await r.json() : null;
-    if (!r.ok || !data) throw new Error(data?.message || "That didn’t work. Check your connection and try again.");
+    if (!r.ok || !data) throw Object.assign(new Error(data?.message || "That didn’t work. Check your connection and try again."), { status: r.status }); // 401: the login ran out
     return data;
   }
 
@@ -43,7 +43,7 @@ const MEMBER = (() => {
       if (me !== asking) return;
       M.questions = q; M.prices = p; M.ready = true; show(); STUDIO.load(); BRANDS.load();
       if (welcome) toast(`You’re on Level ${d.level}`);
-    } catch { if (me === asking) { M = { ...blank(), ready: true, failed: true }; show(); } }
+    } catch (e) { if (me === asking) { M = { ...blank(), ready: true, failed: e }; show(); STUDIO.load(); BRANDS.load(); } } // those pages don’t need the membership
   }
   // Redraws what the membership changes, but never over something being typed.
   function show() {
@@ -66,7 +66,7 @@ const MEMBER = (() => {
   function gate() {
     if (M.level > 0) return "";
     if (!M.ready) return `<p>Checking your membership.</p>`;
-    if (M.failed) return `<p>We couldn’t check your membership, so try-ons are paused.</p>${btn("Try again", "recheck", "", "small")}`;
+    if (M.failed) return `<p>We couldn’t check your membership, so try-ons are paused.</p>${ACCOUNT.trouble(M.failed, "recheck")}`;
     if (!free) return `<h2>Your first try-on is free</h2><p>Pick a whole look or one item. After that, a membership gives you as many as you want.</p>`;
     return `<h2>That was your free try-on</h2><p>You can keep playing with this one. To try on anything else, join Level 1 for ${PRICE[1]} a month.</p><a class="btn small" href="#membership">See memberships</a>`;
   }
@@ -76,7 +76,7 @@ const MEMBER = (() => {
   const terms = (level) => (M.payments ? `${PRICE[level]} every month until you cancel. Cancel any time on this page.` : "Practice only. No card needed, and nothing is charged.");
   function standing() {
     if (!M.ready) return `<p class="banner">Checking your membership.</p>`;
-    if (M.failed) return `<div class="banner"><p>We couldn’t check your membership.</p>${btn("Try again", "recheck", "", "small")}</div>`;
+    if (M.failed) return `<div class="banner"><p>We couldn’t check your membership.</p>${ACCOUNT.trouble(M.failed, "recheck")}</div>`;
     if (back && !ACCOUNT.user()) return `<p class="banner" role="status">Thank you. If you just paid for someone else’s membership, it’s linked to their account. They can refresh glo to see it.</p>`;
     if (M.creator) return `<div class="banner standing"><div><h2>Level 2 is free for you</h2><p>${M.paying ? `You’re a creator, so you don’t need your paid Level ${M.paying}. ${M.ending ? `It’s canceled and ends ${date(M.renewsAt)}.` : "Cancel it so you’re not charged again."}` : "It comes with being a creator."}</p></div>${M.paying && !M.ending ? btn("Cancel the paid one", "managemember", "", "small") : ""}</div>`;
     if (!M.level) return M.payments === false ? `<p class="banner"><b>Payments aren’t switched on yet.</b> You can join for practice. Nothing is charged.</p>` : "";
