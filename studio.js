@@ -17,7 +17,7 @@ const STUDIO = (() => {
   async function load() {
     const u = ACCOUNT.user(); if (!u) { me = null; if (on()) render(); return; }
     try { const d = await MEMBER.api("creator"); if (ACCOUNT.user()?.id === u.id) set(d); }
-    catch { failed = true; if (on()) render(); }
+    catch (e) { failed = e; if (on()) render(); }
   }
   function set(d) {
     const was = me?.status; me = d; failed = false;
@@ -71,7 +71,7 @@ const STUDIO = (() => {
     : `<section class="banner"><p>The glo team has your application and will decide. You’ll see the answer here when you log in.</p><p>Keep your code, <b>${me.code}</b>, on your profile until then.</p></section>${btn("Change my application", "studioedit", "", "text")}`}`;
   function outside() {
     if (!ACCOUNT.user()) return `${intro("")}<div class="row gap">${btn("Make an account to apply", "studiojoin", "create")}${btn("Log in", "studiojoin", "login", "quiet")}</div>`;
-    if (failed) return `<h1>Create with glo</h1><p class="banner">We couldn’t load this. ${btn("Try again", "studioagain", "", "small")}</p>`;
+    if (failed) return `<h1>Create with glo</h1><div class="banner"><p>We couldn’t load this.</p>${ACCOUNT.trouble(failed, "studioagain", "studio")}</div>`;
     if (!me) return `<h1>Create with glo</h1><p>Loading.</p>`;
     if (me.status === "removed") return `<h1>Create with glo</h1><p class="banner">You’re no longer a creator on glo, and your page is hidden.</p>`;
     if (me.status === "declined" && !(editing && new Date(me.again) <= new Date())) return `<h1>Not this time</h1><p class="lead">The glo team decided not to add you as a creator right now.</p>${new Date(me.again) <= new Date() ? btn("Apply again", "studioedit") : `<p class="banner">You can apply again on ${day(me.again)}.</p>`}`;
