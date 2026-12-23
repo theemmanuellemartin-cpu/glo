@@ -1,6 +1,8 @@
 # Before glo collects real data from teens
 
-This is a planning checklist, not legal advice. Rules differ by place and keep changing, so have a lawyer who knows children's privacy confirm each point. Until then, keep the sign-up form as a demo.
+This is a planning checklist, not legal advice. Rules differ by place and keep changing, so have a lawyer who knows children's privacy confirm each point. Until then, keep friends and the checkout email as a demo.
+
+**Accounts are now real.** They save an email, nickname, age group and password, so sections 1 to 3 already apply. Under-13s give a parent's email, and the parent approves by opening a link. Ask the lawyer whether that link is strong enough proof of permission, and whether the age for asking a parent should be higher than 13 anywhere you launch.
 
 ## 1. Decide who can sign up
 - [ ] Choose the countries and US states you'll launch in. This decides which rules apply.
@@ -17,29 +19,38 @@ This is a planning checklist, not legal advice. Rules differ by place and keep c
 - [ ] Let parents see, delete and withdraw permission for their child's data.
 
 ## 3. Collect less and protect it
-- [ ] For the list, collect only an email and what you need to confirm age and permission.
+- [ ] For the interest list at checkout, collect only an email and what you need to confirm age and permission.
 - [ ] Write a privacy policy teens can understand: what you collect, why, who sees it, how long you keep it and how to delete it.
 - [ ] Choose an email service that allows this use, and sign its data agreement.
 - [ ] Use a secure (HTTPS) site, limit who can open the list, and have a plan for a data leak.
 - [ ] Set a deletion date for the list.
 - [ ] Confirm each email address, and put an unsubscribe link in every message.
 - [ ] Don't add ad tracking. Check what your web host logs, because hosts often record visitor IP addresses.
+- [ ] **Visit recordings (Lucky Orange) and feedback (Usersnap):** these collect data from everyone who opens the site, including children. Ask the lawyer whether you need permission first, especially for under-13s, and in the EU and UK. Lucky Orange has a "Require Consent" setting, and its terms say birthdates and biometric data must not be sent to it.
 - [ ] Set up a contact address for privacy questions.
 
 ## 4. Extra steps for the app's features
-- [ ] **Photo try-on:** face scans can fall under strict biometric laws. Process photos on the phone if you can, don't keep them by default, and don't train AI on them without clear permission.
+- [ ] **Photo try-on:** face scans can fall under strict biometric laws. The try-on now finds the points of a visitor's face and body to place makeup and clothes. It does this on the device, and keeps and sends nothing. Ask the lawyer whether you still need permission first, especially for under-18s and in places such as Illinois. Keep it that way if you can, get permission before storing any photo, and don't train AI on them without clear permission.
 - [ ] **Style profile:** make it private by default, and don't use it for targeted ads to minors.
 - [ ] **Friend voting:** limit it to approved friends, and add blocking, reporting and moderation.
 - [ ] **Body image:** avoid scoring faces or bodies, and get advice on skincare suggestions for young skin.
 - [ ] **Shopping:** decide who is allowed to pay, and how parents approve it.
 
 ## 5. Creators and money
+- [ ] Join each store's affiliate program, or get its agreement, before earning from links. Until then, say clearly that the brands aren't partners.
+- [ ] Ask brands before using their logos or product photos. The demo uses neither.
+- [ ] Pull live prices from the stores, or show the date each price was checked.
 - [ ] Label paid or commission picks clearly, beside the pick, in words teens understand.
 - [ ] Write creator terms covering rates, payment, taxes and honest recommendations.
 - [ ] If a creator is under 18, involve a parent and check contract and child-work rules.
 - [ ] Get written permission before using any creator's name, photo or posts.
 
-## 6. Final go-ahead
+## 6. If you connect real AI
+- [ ] Choose a provider whose terms allow use by teens, and send it as little personal data as possible.
+- [ ] Say what the AI does and where it can be wrong.
+- [ ] Test matches and suggestions across skin tones, sizes, hair types and budgets.
+
+## 7. Final go-ahead
 - [ ] Legal review finished for every launch location.
 - [ ] Privacy and terms pages live.
 - [ ] Sign-up, parent permission, unsubscribe and deletion all tested from start to finish.

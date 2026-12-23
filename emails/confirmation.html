@@ -1,0 +1,14 @@
+<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#3b352f;max-width:520px">
+{{ if .Data.guardian }}
+<h2>Your child wants a glo account</h2>
+<p>Someone who said they are under 13 gave us this address as their parent or guardian's email. glo is a style app for teens, and it is still an early demo.</p>
+<p><b>If you approve, we save:</b> your email address, a nickname, their age group ("under 13") and a password we can't read. We don't save their date of birth, and we don't use any of this for ads. It is used only to let them log in.</p>
+<p>The account doesn't work unless you approve it. You can delete it at any time by logging in with this email address and choosing "Delete my account" on the Me page. If you don't know the password, use "Forgot your password?".</p>
+<p><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:12px 24px;border-radius:99px;background:#3b352f;color:#fbf9f5;text-decoration:none">I'm the parent or guardian, and I approve</a></p>
+<p>If you don't approve, or this isn't for you, ignore this email.</p>
+{{ else }}
+<h2>Finish making your glo account</h2>
+<p><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:12px 24px;border-radius:99px;background:#3b352f;color:#fbf9f5;text-decoration:none">Confirm my email</a></p>
+<p>If you didn't ask for an account, ignore this email.</p>
+{{ end }}
+</div>
