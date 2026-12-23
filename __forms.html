@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="robots" content="noindex"><title>glo forms</title></head>
+<body>
+<!-- Nobody sees this page. Netlify reads it to know which forms glo has. The real form is V.checkout in app.js, and the names must match. -->
+<form name="interested" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input type="hidden" name="form-name" value="interested">
+  <input type="hidden" name="subject" value="Someone is interested in glo">
+  <input name="bot-field">
+  <input type="email" name="email">
+  <textarea name="feedback"></textarea>
+</form>
+<!-- Sent by netlify/functions/creator-check.mjs when a creator application needs a person. It says nothing about who applied. -->
+<form name="creator-application" method="POST" data-netlify="true" hidden>
+  <input type="hidden" name="form-name" value="creator-application">
+  <input type="hidden" name="subject" value="A creator application needs your decision">
+  <textarea name="message"></textarea>
+</form>
+<!-- Sent by netlify/functions/brand-check.mjs when a brand or one of its products needs a person. -->
+<form name="brand-review" method="POST" data-netlify="true" hidden>
+  <input type="hidden" name="form-name" value="brand-review">
+  <input type="hidden" name="subject" value="A brand application needs your decision">
+  <textarea name="message"></textarea>
+</form>
+</body>
+</html>
