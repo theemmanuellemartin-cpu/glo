@@ -1,13 +1,31 @@
 // Lets glo open without a connection. It only keeps copies of the site's own files.
 // Online, the newest version is always used; the saved copy is the fallback.
-const CACHE = "glo-v1";
+const CACHE = "glo-v2";
+// Every script in index.html has to be listed here, or the app won’t start offline.
 const FILES = [
   "/",
   "/styles.css",
+  "/data.js",
+  "/drawings.js",
+  "/vendor/netlify-identity.js",
+  "/accounts.js",
+  "/quiz.js",
+  "/member.js",
+  "/tryon.js",
+  "/runway.js",
+  "/game.js",
+  "/studio.js",
+  "/buy.js",
+  "/shades.js",
+  "/shop.js",
+  "/talks.js",
+  "/deals.js",
+  "/brands.js",
+  "/app.js",
   "/script.js",
-  "/figtree.woff2",
+  "/fonts/figtree.woff2",
   "/manifest.webmanifest",
-  "/icons/icon.svg",
+  "/icons/icon-1.svg",
   "/icons/icon-192.png",
 ];
 
