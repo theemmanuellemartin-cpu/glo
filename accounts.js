@@ -1,5 +1,5 @@
 // Real accounts, using Netlify Identity. Loaded before app.js, which draws the pages.
-// Saved per account: email, password (held by Netlify, never readable), nickname and age group.
+// Saved per account: email, password (held by Netlify, never readable), nickname and age group. Style answers are saved by quiz.js.
 // The date of birth only works out the age group. It is never sent or saved.
 const ACCOUNT = (() => {
   // Below this age the account uses a parent's email, and the parent has to approve it.
@@ -28,7 +28,7 @@ const ACCOUNT = (() => {
       ${field("nick", "Nickname", 'maxlength="20" autocomplete="off"', "Not your full name.")}
       ${field("mail", "Email", EMAIL)}
       ${field("pass", "Create a password", NEWPASS, `At least ${MIN_PASSWORD} characters. Don’t reuse one from another site.`)}
-      ${submit("Create account")}<p><a href="#about" data-act="about">What we save, and how to delete it</a></p>${btn("I already have an account", "entry", "login", "text")}`,
+      ${submit("Create account")}<p><a href="#welcome" data-act="privacy">What we save, and how to delete it</a></p>${btn("I already have an account", "entry", "login", "text")}`,
     login: () => `<h2>Log in</h2>
       ${field("mail", "Email", EMAIL, "If a parent approved your account, use their email.")}
       ${field("pass", "Password", 'type="password" autocomplete="current-password"')}
@@ -79,7 +79,11 @@ const ACCOUNT = (() => {
     const bad = $('#entryform [aria-invalid="true"]'); if (bad) bad.focus();
     return !bad;
   }
-  function enter(u, page) { user = u; notice = ""; S.name = u.name || S.name; S.joined = true; save(); location.hash = page; }
+  async function enter(u) {
+    user = u; notice = ""; S.name = u.name || S.name; S.joined = true; MEMBER.clear(); GAME.clear(); STUDIO.clear(); BRANDS.clear(); DEALS.clear(); TALKS.clear(); QUIZ.clear(); SHADES.clear(); save();
+    await QUIZ.load(); // so we know whether the style forms are done
+    location.hash = STUDIO.next(onward()); MEMBER.load();
+  }
   async function send(f) {
     const kind = f.dataset.kind, button = $("button.wide", f), box = $("#entry-error");
     if (button.disabled || !check(kind)) return;
@@ -90,14 +94,14 @@ const ACCOUNT = (() => {
         const parent = needsParent();
         const u = await Identity.signup(email, password, { full_name: $("#nick").value.trim(), age_group: groupFor(ageFrom($("#dob").value)), guardian: parent });
         if (!here()) return;
-        if (u.confirmedAt) return enter(u, "match");
+        if (u.confirmedAt) return await enter(u);
         message(parent ? "Ask your parent to check their email" : "Check your email", parent
           ? `We sent a link to ${esc(email)}. Once they open it, log in with their email and the password you just made.`
           : `We sent a link to ${esc(email)}. Open it to finish making your account. If it isn’t there in a few minutes, look in spam.`);
       }
-      if (kind === "login") { const u = await Identity.login(email, password); enter(u, onward()); }
+      if (kind === "login") { await enter(await Identity.login(email, password)); }
       if (kind === "forgot") { await Identity.requestPasswordRecovery(email).catch((e) => { if ((e.status || e.cause?.status) !== 404) throw e; }); if (here()) message("Check your email", `If ${esc(email)} has an account, a link is on its way.`); }
-      if (kind === "newpass") { await Identity.updateUser({ password }); enter(await Identity.getUser(), onward()); toast("Password saved"); }
+      if (kind === "newpass") { await Identity.updateUser({ password }); await enter(await Identity.getUser()); toast("Password saved"); }
     } catch (e) {
       if (here()) { box.textContent = explain(e, kind); box.hidden = false; }
     } finally { button.disabled = false; }
@@ -112,9 +116,9 @@ const ACCOUNT = (() => {
       if (r?.type === "confirmation") {
         if (r.user?.userMetadata?.guardian) { // a parent opened this, so don't leave them logged in as their child
           await Identity.logout().catch(() => {});
-          notice = "Thank you. The account is approved. Your child can now log in with your email and their password."; return render();
+          notice = "Thank you. The account is approved. Your child can now log in with your email and their password."; MEMBER.load(); return render();
         }
-        enter(r.user, "match"); return toast("Your account is ready");
+        await enter(r.user); return toast("Your account is ready");
       }
       user = await Identity.getUser();
       if (user && !S.name) S.name = user.name || "";
@@ -122,11 +126,13 @@ const ACCOUNT = (() => {
       if (linked) { history.replaceState(null, "", location.pathname); notice = "That link has expired or was already used. Try logging in, or ask for a new password."; }
     }
     // Don't redraw over something the visitor has started filling in.
+    MEMBER.load(); QUIZ.load();
     if ((user || notice) && !$("#entryform") && ["welcome", "me"].includes(route()[0]) && !document.activeElement?.closest("#meform")) render();
   }
-  async function logout() {
+  async function logout(gone) {
+    if (!gone) await Promise.all([MEMBER.flush(), GAME.flush(), QUIZ.flush()]);
     await Identity.logout().catch(() => {});
-    user = null; S = fresh(); save();
+    user = null; MEMBER.clear(); GAME.clear(); STUDIO.clear(); BRANDS.clear(); DEALS.clear(); TALKS.clear(); QUIZ.clear(); SHADES.clear(); S = fresh(); save(); MEMBER.load();
     if (route()[0] === "welcome") render(true); else location.hash = "welcome";
     toast("You’re logged out");
   }
@@ -134,7 +140,7 @@ const ACCOUNT = (() => {
     try {
       const r = await fetch("/api/delete-account", { method: "POST" });
       if (!r.ok) throw new Error(r.status);
-      await logout(); toast("Your account is deleted");
+      await logout(true); toast("Your account is deleted");
     } catch { toast("Your account wasn’t deleted. Log in again and retry."); }
   }
   const settings = () => (user ? `<section class="account"><h2>Your account</h2><p class="lo-sensitive">Logged in with ${esc(user.email)}.</p><div class="row" id="accountrow">${btn("Log out", "logout", "", "small")}${btn("Delete my account", "askdelete", "", "small quiet")}</div></section>` : "");
@@ -143,10 +149,10 @@ const ACCOUNT = (() => {
   document.addEventListener("submit", (e) => { if (e.target.id === "entryform") { e.preventDefault(); send(e.target); } });
 
   return {
-    start, settings, ready: () => { if (!ready) { ready = true; resume(); } },
+    start, settings, user: () => user, ready: () => { if (!ready) { ready = true; resume(); } },
     actions: {
-      entry: show, entryback() { render(); }, logout, delete: remove,
-      askdelete() { $("#accountrow").innerHTML = `<p>This removes your account for good.</p>${btn("Yes, delete it", "delete", "", "small")}${btn("Keep it", "keepaccount", "", "small quiet")}`; $("#accountrow button").focus(); },
+      entry: show, entryback() { render(); }, logout: () => logout(), delete: remove,
+      askdelete() { $("#accountrow").innerHTML = `<p>This removes your account, style answers, totes, questions and game progress for good, and ends any membership right away.${STUDIO.approved() ? " Your creator page, answers waiting to be read and chat messages go too." : ""}${BRANDS.approved() ? " Your brand, its products and its deals go too." : ""}${STUDIO.approved() || BRANDS.approved() ? " So do your messages with brands or creators." : ""}</p>${btn("Yes, delete it", "delete", "", "small")}${btn("Keep it", "keepaccount", "", "small quiet")}`; $("#accountrow button").focus(); },
       keepaccount() { render(); },
     },
   };

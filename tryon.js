@@ -6,7 +6,9 @@ const TRY = (() => {
   const MODELS = [["m1", "fair skin, long hair", true], ["m2", "medium skin, long hair", true], ["m3", "tan skin, short hair"], ["m4", "deep skin, coily hair tied back"]];
   const BY_SKIN = { "#f0d3bd": 0, "#e9c7ab": 0, "#d2a27c": 1, "#a87350": 1, "#8f5f43": 3, "#5e3d2c": 3 };
   const ORDER = ["sneakers", "jeans", "tee", "hoodie", "glow", "blush", "lips", "waves"];
-  const T = { items: [], sel: null, adj: {}, close: true, src: "model", model: null, stream: null };
+  const T = { items: [], sel: null, adj: {}, close: true, src: "model", model: null, stream: null, shade: {} }; // shade: colors picked under the picture, by product
+  const colorOf = (id) => (MEMBER.level > 1 && SHADES.colored(id) && (SHADES.list(id).find((s) => s.name === T.shade[id]) || SHADES.best(id))?.hex) || prod(id).c;
+  const mySkin = () => SKINS[SHADES.mine()?.skin] || S.look.skin;
   const kind = (id) => prod(id).wear, isFace = (id) => ["lips", "blush", "glow", "waves"].includes(kind(id));
   const has = (...k) => T.items.some((id) => k.includes(kind(id)));
   const picture = (id) => ({ tee: "tee", hoodie: "hoodie", sneakers: "shoes", jeans: prod(id).fit || "straight" })[kind(id)];
@@ -144,7 +146,7 @@ const TRY = (() => {
     g.addColorStop(0, c(1)); g.addColorStop(.4, c(.72)); g.addColorStop(.75, c(.2)); g.addColorStop(1, c(0)); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore();
   }
   function makeup(x, id, f) {
-    const c = prod(id).c, a = adj(id).a, wide = dist(f[234], f[454]), turn = Math.atan2(f[454][1] - f[234][1], f[454][0] - f[234][0]), L = clean();
+    const c = colorOf(id), a = adj(id).a, wide = dist(f[234], f[454]), turn = Math.atan2(f[454][1] - f[234][1], f[454][0] - f[234][0]), L = clean();
     if (kind(id) === "lips") {
       const far = W * 2; L.shadowColor = c; L.shadowBlur = wide * .016; L.shadowOffsetX = far; L.fillStyle = c; // drawn off to the side, so only its soft shadow lands
       L.beginPath(); trace(L, LIPS.map((i) => f[i]), -far); trace(L, MOUTH.map((i) => f[i]), -far); L.fill("evenodd"); L.shadowColor = "transparent";
@@ -164,10 +166,11 @@ const TRY = (() => {
   }
 
   /* ---------- Putting it together ---------- */
-  function paint(s, imgs) {
-    const c = $("#fit"); if (!c || !s) return []; const x = c.getContext("2d"), view = viewOf(s), notes = new Set();
+  // cut: the person is already cut out of their photo, so leave everything around them see-through.
+  function paint(s, imgs, { c = $("#fit"), view = s && viewOf(s), cut = false } = {}) {
+    if (!c || !s) return []; const x = c.getContext("2d"), notes = new Set();
     const frame = () => x.drawImage(s.img, -view.x * view.k, -view.y * view.k, s.w * view.k, s.h * view.k);
-    x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.fillStyle = "#e4dfd7"; x.fillRect(0, 0, W, H); frame();
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; if (cut) x.clearRect(0, 0, W, H); else { x.fillStyle = "#e4dfd7"; x.fillRect(0, 0, W, H); } frame();
     const items = [...T.items].sort((a, b) => ORDER.indexOf(kind(a)) - ORDER.indexOf(kind(b))), clothes = items.filter((id) => !isFace(id)), face = s.face?.map((p) => [(p[0] - view.x) * view.k, (p[1] - view.y) * view.k]);
     let dressed = false;
     for (const id of clothes) {
@@ -176,14 +179,16 @@ const TRY = (() => {
       if (k === "jeans" && !sure(23, 24, 25, 26)) { notes.add(T.src === "model" ? "Choose Full outfit to see jeans and shoes." : "Step back so your legs show, to try jeans."); continue; }
       if (k === "sneakers" && !sure(27, 28)) { notes.add(T.src === "model" ? "Choose Full outfit to see jeans and shoes." : "Step back so your feet show, to try shoes."); continue; }
       const g = imgs[picture(id)] && garment(id, imgs[picture(id)], imgs.rest, s, view); if (!g) { notes.add("This browser can’t show clothes here. Makeup still works."); continue; }
-      x.save(); x.shadowColor = "rgba(45,35,25,.24)"; x.shadowBlur = 20; x.shadowOffsetY = 7; x.drawImage(g, 0, 0); x.restore(); dressed = true;
+      x.save(); if (cut) x.globalCompositeOperation = "source-atop"; x.shadowColor = "rgba(45,35,25,.24)"; x.shadowBlur = 20; x.shadowOffsetY = 7; x.drawImage(g, 0, 0); x.restore(); if (cut) x.drawImage(g, 0, 0); dressed = true;
     }
     if (dressed && s.hair) { const L = clean(); L.imageSmoothingEnabled = true; L.drawImage(s.hair, -view.x * view.k, -view.y * view.k, s.w * view.k, s.h * view.k); L.globalCompositeOperation = "source-in"; L.drawImage(s.img, -view.x * view.k, -view.y * view.k, s.w * view.k, s.h * view.k); L.globalCompositeOperation = "source-over"; x.drawImage(layer, 0, 0); }
     if (dressed && face) { x.save(); x.beginPath(); trace(x, OVAL.map((i) => face[i])); x.clip(); frame(); x.restore(); }
+    let edge; if (cut) { edge = canvas(W, H); edge.getContext("2d").drawImage(c, 0, 0); } // so makeup stays inside the outline
     for (const id of items.filter(isFace)) {
       if (kind(id) === "waves") { if (!(T.src === "model" && wave)) notes.add(T.src === "model" ? "Waves show on the two models with long hair." : "Waves only show on our long-haired models for now."); }
       else if (face) makeup(x, id, face); else notes.add("We couldn’t find a face. Try a bright photo, looking straight at the camera.");
     }
+    if (edge) { x.save(); x.globalCompositeOperation = "destination-in"; x.drawImage(edge, 0, 0); x.restore(); }
     return [...notes];
   }
   async function pictures() {
@@ -207,8 +212,36 @@ const TRY = (() => {
     } catch { if (me === turn) tell(["Part of the try-on didn’t load. Check your connection and try again."]); }
   }
 
+  /* ---------- For the runway (runway.js): the dressed person, cut out, with the points of their body ---------- */
+  function cutOut(img, w, h, mask, level) { // level turns a mask pixel, 0 to 1, into how solid that spot is
+    const m = canvas(w, h), k = m.getContext("2d", { willReadFrequently: true }); k.imageSmoothingQuality = "high"; k.drawImage(mask, 0, 0, w, h);
+    const d = k.getImageData(0, 0, w, h); for (let i = 0; i < d.data.length; i += 4) d.data[i + 3] = level(d.data[i] / 255) * 255; k.putImageData(d, 0, 0);
+    k.globalCompositeOperation = "source-in"; k.drawImage(img, 0, 0, w, h); return m;
+  }
+  async function photoMask(c) { // on the visitor's device, like everything else here
+    const f = await getFinder(); await setMode(f, "IMAGE"); await f.pose.setOptions({ outputSegmentationMasks: true });
+    try {
+      const r = f.pose.detect(c), m = r.segmentationMasks?.[0]; if (!m) return null; const v = m.getAsFloat32Array(), k = canvas(m.width, m.height), x = k.getContext("2d"), d = x.createImageData(m.width, m.height);
+      for (let i = 0; i < v.length; i++) { d.data[i * 4] = v[i] * 255; d.data[i * 4 + 3] = 255; } x.putImageData(d, 0, 0); r.close?.(); return k;
+    } finally { await f.pose.setOptions({ outputSegmentationMasks: false }); }
+  }
+  async function sprite() {
+    const out = canvas(W, H), imgs = await pictures(); let s, view;
+    if (T.src === "photo") {
+      s = scene; const p = s?.pose; if (!p || [11, 12, 23, 24, 25, 26, 27, 28].some((i) => p[i][2] < .5)) throw new Error("The runway needs a full-length photo, from your head to your feet.");
+      const mask = await photoMask(s.img); if (!mask) throw new Error("We couldn’t find you in that photo. Try one with a plain background.");
+      const top = p[0][1], feet = Math.max(p[27][1], p[28][1]), tall = feet - top, k = H / (tall * 1.32), soft = (v) => Math.max(0, Math.min(1, (v - .4) / .35));
+      view = { k, x: (p[23][0] + p[24][0]) / 2 - W / k / 2, y: top - tall * .19 }; s = { ...s, img: cutOut(s.img, s.w, s.h, mask, soft) };
+    } else {
+      const [m, , long, tee = 1.05] = MODELS[T.model ?? 1], n = (has("waves") && long ? "w" : "") + m, [i, mask, all] = await Promise.all([pic(n), pic("cut-" + n), loadPoints()]);
+      s = { img: cutOut(i, W, H, mask, (v) => v), w: W, h: H, light: 1, tee, ...toPixels(all[n], W, H) }; view = { x: 0, y: 0, k: 1 };
+    }
+    paint(s, imgs, { c: out, view, cut: true });
+    return { picture: out, pose: s.pose.map(([x, y]) => [(x - view.x) * view.k, (y - view.y) * view.k]) };
+  }
+
   /* ---------- Photo and camera ---------- */
-  function stop() { T.stream?.getTracks().forEach((t) => t.stop()); T.stream = null; }
+  function stop() { RUNWAY.stop(); T.stream?.getTracks().forEach((t) => t.stop()); T.stream = null; }
   const SAFE = "Your photo stays on this device. Nothing is saved or sent. Clothes look best over a fitted top.";
   async function photo(file) {
     stop(); const me = ++turn; wait("Finding your face and shoulders. The first time takes a little longer.");
@@ -220,6 +253,28 @@ const TRY = (() => {
       scene = { img: c, w: c.width, h: c.height, light: lightOf(c), ...look(f, c), hair: hairMask(f, c) };
       T.src = "photo"; marks(); say(SAFE); await draw();
     } catch { say("The try-on tools didn’t load. Check your connection and try again."); } finally { if (me <= turn) wait(""); }
+  }
+  // Which of the six skin tones a selfie is closest to, for "Find your shades". Like everything here, it stays on the device.
+  const lab = (rgb) => { // color the way eyes see it: light to dark, green to red, blue to yellow
+    const [r, g, b] = rgb.map((v) => { v /= 255; return v > .04045 ? ((v + .055) / 1.055) ** 2.4 : v / 12.92; }), f = (t) => (t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+    const x = f((.4124 * r + .3576 * g + .1805 * b) / .9505), y = f(.2126 * r + .7152 * g + .0722 * b), z = f((.0193 * r + .1192 * g + .9505 * b) / 1.089); return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+  };
+  async function skin(file) {
+    const url = URL.createObjectURL(file), i = new Image(); i.src = url;
+    try { await i.decode(); } catch { throw new Error("That photo couldn’t be opened. Try a JPG or PNG."); } finally { URL.revokeObjectURL(url); }
+    const k = Math.min(1, 1200 / Math.max(i.naturalWidth, i.naturalHeight)), c = canvas(Math.round(i.naturalWidth * k), Math.round(i.naturalHeight * k)), x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(i, 0, 0, c.width, c.height);
+    let face; try { const f = await getFinder(); await setMode(f, "IMAGE"); face = look(f, c).face; } catch { throw new Error("The photo tools didn’t load. Check your connection, or pick a color above."); }
+    if (!face) throw new Error("We couldn’t find a face in that photo. Try a bright one, looking straight at the camera, or pick a color above.");
+    const r = Math.max(2, Math.round(dist(face[234], face[454]) * .035)), seen = [];
+    for (const n of [50, 280, 205, 425, 117, 346, 151]) { // cheeks and forehead
+      const d = x.getImageData(Math.round(face[n][0]) - r, Math.round(face[n][1]) - r, r * 2, r * 2).data;
+      for (let j = 0; j < d.length; j += 4) if (d[j + 3] > 250) seen.push([d[j], d[j + 1], d[j + 2]]);
+    }
+    if (!seen.length) throw new Error("Your face is too close to the edge of that photo. Try another, or pick a color above.");
+    const light = (q) => q[0] * .3 + q[1] * .59 + q[2] * .11; seen.sort((a, b) => light(a) - light(b)); // leaves out shadows, shine and hair
+    const kept = seen.slice(Math.floor(seen.length * .3), Math.ceil(seen.length * .8)), me = lab([0, 1, 2].map((n) => kept.reduce((t, q) => t + q[n], 0) / kept.length));
+    // How light or deep skin is, as an angle: the scale skin researchers use ("ITA"). The cut-offs are close to theirs.
+    const angle = Math.atan2(me[0] - 50, me[2]) * 180 / Math.PI, step = [52, 42, 29, 9, -30].findIndex((n) => angle > n); return step < 0 ? 5 : step;
   }
   async function camera() {
     if (!navigator.mediaDevices?.getUserMedia) return say("This browser can’t open the camera from here. Choose a photo instead.");
@@ -255,19 +310,23 @@ const TRY = (() => {
   /* ---------- Page ---------- */
   function load(arg) {
     if (!arg) return; const l = LOOKS.find((x) => x.id === arg);
-    T.items = (l ? l.items : arg.split("+")).filter((id) => prod(id)?.wear); T.close = T.items.length > 0 && T.items.every(isFace); T.adj = {}; T.sel = T.items[0] || null;
+    let ids = (l ? l.items : arg.split("+")).filter((id) => prod(id)?.wear);
+    if (ids.length && !MEMBER.canWear(ids)) ids = [...(MEMBER.free || [])]; // out of free try-ons, so show the one they had
+    T.items = ids; T.close = T.items.length > 0 && T.items.every(isFace); T.adj = {}; T.sel = T.items[0] || null;
   }
   function page(arg) {
-    if (T.arg !== arg) { T.arg = arg; load(arg); } if (T.model === null) T.model = BY_SKIN[S.look.skin] ?? 1;
+    if (MEMBER.ready && T.arg !== arg) { T.arg = arg; load(arg); } if (T.model === null) T.model = BY_SKIN[mySkin()] ?? 1;
     return `<h1>Try it on</h1><div class="try"><section>
-    <div id="stage" class="stage"><canvas id="fit" width="${W}" height="${H}" role="img" aria-label="Try-on preview"></canvas><p id="stagewait" role="status" hidden></p></div>
+    <div id="stage" class="stage"><canvas id="fit" width="${W}" height="${H}" role="img" aria-label="Try-on preview"></canvas><canvas id="walk" width="${W}" height="${H}" role="img" aria-label="Your outfit walking down an AI-made runway" hidden></canvas><p id="stagewait" role="status" hidden></p></div>
     <p id="trynote" class="banner" role="status" hidden></p>
+    <div id="runwaybox" class="runwaybox"></div>
     <div class="row center" id="models" role="group" aria-label="Choose a model">${MODELS.map(([m, l], i) => `<button type="button" class="modelpick" data-act="model" data-arg="${i}" aria-label="Model with ${l}"><img src="tryon/p${m}.webp" alt="" width="56" height="56"></button>`).join("")}</div>
     <div class="row center">${btn("Use camera", "camera", "", "small")}<label class="btn small quiet file">Use my photo<input id="file" type="file" accept="image/*"></label></div>
     <p id="cammsg" class="fine" role="status">To place makeup and clothes, glo finds your face and body on this device. Nothing is saved or sent.</p></section>
     <section><div class="toggle" role="group" aria-label="Zoom"><button type="button" data-act="zoom" data-arg="1">Close up</button><button type="button" data-act="zoom" data-arg="0">Full outfit</button></div>
+    <div id="trygate" class="adjust trygate"></div>
     <div id="adjust"></div>
-    <h2>From people’s profiles</h2><div class="strip">${LOOKS.filter((l) => canTry(l.items)).map((l) => `<button type="button" data-act="trylook" data-arg="${l.id}">${avatar(person(l.by).look)}<span>${l.title}</span></button>`).join("")}</div>
+    <h2>From people’s profiles</h2><div class="strip" id="looklist"></div>
     <h2>One at a time</h2><div class="strip" id="trylist"></div></section></div>
     <p class="fine">The models are AI-made, not real people. Clothes are lookalikes, not photos of the real products, so color, fit and size will differ.</p>`;
   }
@@ -275,26 +334,33 @@ const TRY = (() => {
     if (!$("#fit")) return;
     document.querySelectorAll('[data-act="zoom"]').forEach((b) => b.setAttribute("aria-pressed", (b.dataset.arg === "1") === T.close)); $(".try .toggle").hidden = T.src === "camera";
     document.querySelectorAll(".modelpick").forEach((b) => b.setAttribute("aria-pressed", T.src === "model" && +b.dataset.arg === T.model));
-    $("#trylist").innerHTML = PRODUCTS.filter((p) => p.wear).map((p) => `<button type="button" data-act="wear" data-arg="${p.id}" aria-pressed="${T.items.includes(p.id)}">${art(p)}<span>${p.brand} ${p.name}</span></button>`).join("");
+    const shut = (ids) => (MEMBER.locked(ids) ? { c: "shut", i: `<i class="shutmark">${icon("lock")}<span class="sr">Members only: </span></i>` } : { c: "", i: "" });
+    $("#looklist").innerHTML = LOOKS.filter((l) => canTry(l.items)).map((l) => { const s = shut(l.items.filter((id) => prod(id).wear)); return `<button type="button" class="${s.c}" data-act="trylook" data-arg="${l.id}">${s.i}${avatar(person(l.by).look)}<span>${l.title}</span></button>`; }).join("");
+    $("#trylist").innerHTML = PRODUCTS.filter((p) => p.wear).map((p) => { const s = shut([p.id]); return `<button type="button" class="${s.c}" data-act="wear" data-arg="${p.id}" aria-pressed="${T.items.includes(p.id)}">${s.i}${lazy(p)}<span>${p.brand} ${p.name}</span></button>`; }).join("");
+    const g = MEMBER.gate(); $("#trygate").innerHTML = g; $("#trygate").hidden = !g; $("#runwaybox").innerHTML = RUNWAY.box(T.src);
     const p = T.sel && prod(T.sel), a = p && adj(p.id), slide = (k, l, lo, hi) => `<label for="size">${l}</label><input id="size" data-key="${k}" type="range" min="${lo}" max="${hi}" step="0.05" value="${a[k]}">`;
-    $("#adjust").innerHTML = p ? `<div class="adjust"><h2>${p.brand} ${p.name}</h2>${p.wear === "waves" ? "" : isFace(p.id) ? slide("a", "Strength", .2, 1.8) : `${slide("s", "Size", .8, 1.3)}<div class="row">${[["Left", "-1,0"], ["Right", "1,0"], ["Up", "0,-1"], ["Down", "0,1"]].map(([l, v]) => btn(l, "nudge", v, "small quiet")).join("")}</div>`}
-    <div class="row">${S.basket.includes(p.id) ? `<a class="btn small" href="#basket">In your basket</a>` : btn(`Add for ${money(p.price)}`, "add", p.id, "small")}${btn("Take off", "wear", p.id, "small quiet")}</div></div>` : `<p class="adjust">Pick a look or an item below.</p>`;
+    $("#adjust").innerHTML = p ? `<div class="adjust"><h2>${p.brand} ${p.name}</h2>${p.wear === "waves" ? "" : isFace(p.id) ? slide("a", "Strength", .2, 1.8) : `${slide("s", "Size", .8, 1.3)}<div class="row">${[["Left", "-1,0"], ["Right", "1,0"], ["Up", "0,-1"], ["Down", "0,1"]].map(([l, v]) => btn(l, "nudge", v, "small quiet")).join("")}</div>`}${SHADES.row(p.id, T.shade[p.id])}
+    <div class="row">${S.basket.includes(p.id) ? `<a class="btn small" href="#basket">In your basket</a>` : btn(`Add for ${money(p.price)}`, "add", p.id, "small")}${btn("Take off", "wear", p.id, "small quiet")}</div></div>` : MEMBER.level > 0 ? `<p class="adjust">Pick a look or an item below.</p>` : "";
   }
-  const refresh = () => { marks(); return draw(); };
+  const refresh = () => { RUNWAY.stop(); marks(); return draw(); };
+  // Shows what a membership adds instead of putting the item on.
+  const refuse = () => { toast(MEMBER.ready ? "Join Level 1 to try on more" : "Checking your membership. Try again in a moment."); $("#trygate").scrollIntoView({ block: "center", behavior: "smooth" }); };
   const zoom = (close) => { T.close = close; };
-  document.addEventListener("input", (e) => { if (e.target.id === "size" && T.sel) { adj(T.sel)[e.target.dataset.key] = +e.target.value; draw(); } });
+  document.addEventListener("input", (e) => { if (e.target.id === "size" && T.sel) { adj(T.sel)[e.target.dataset.key] = +e.target.value; RUNWAY.stop(); draw(); } });
   document.addEventListener("change", (e) => { if (e.target.id !== "file" || !e.target.files[0]) return; const f = e.target.files[0]; e.target.value = ""; photo(f); });
   window.addEventListener("pagehide", stop);
 
   return {
-    page, refresh, shown() { if (T.src === "camera" && !T.stream) T.src = "model"; refresh(); }, // called after the page is drawn
+    page, refresh, sprite, marks, src: () => T.src, shown() { if (T.src === "camera" && !T.stream) T.src = "model"; refresh(); }, // called after the page is drawn
     leave() { stop(); T.src = "model"; scene = null; turn++; }, // forgets the visitor's photo
-    clear() { T.items = []; T.arg = undefined; T.model = null; T.adj = {}; },
+    clear() { T.items = []; T.arg = undefined; T.model = null; T.adj = {}; T.shade = {}; }, skin,
+    forget() { T.shade = {}; T.arg = undefined; if (T.src === "model") T.model = null; }, // new shade answers
     actions: {
       camera, model(i) { stop(); T.src = "model"; T.model = +i; wait(""); say("Showing an AI-made model."); refresh(); },
       zoom(z) { zoom(z === "1"); refresh(); },
-      trylook(id) { load(id); refresh(); $("#stage").scrollIntoView({ block: "center" }); },
+      trylook(id) { if (!MEMBER.canWear(LOOKS.find((l) => l.id === id).items.filter((x) => prod(x).wear))) return refuse(); load(id); refresh(); $("#stage").scrollIntoView({ block: "center" }); },
       wear(id) {
+        if (!T.items.includes(id) && !MEMBER.canWear([id])) return refuse();
         if (T.items.includes(id)) T.items = T.items.filter((x) => x !== id);
         else { // one of each kind, and a hoodie replaces a tee
           const k = kind(id), same = (w) => w === k || (["tee", "hoodie"].includes(w) && ["tee", "hoodie"].includes(k));
@@ -302,6 +368,8 @@ const TRY = (() => {
         }
         T.sel = T.items.includes(id) ? id : T.items.at(-1) || null; refresh();
       },
+      tryshade(v) { const [id, name] = v.split("|"); T.shade[id] = name; refresh(); },
+      seeshade(v) { const [id, name] = v.split("|"); T.shade[id] = name; T.arg = undefined; if (T.src === "model") T.model = null; location.hash = `tryon/${id}`; }, // from "Find your shades"
       nudge(v) { const [x, y] = v.split(",").map(Number), a = adj(T.sel); a.x += x * 6; a.y += y * 6; draw(); },
     },
   };

@@ -1,4 +1,6 @@
 // "Find your match": four short forms. Each one lights part of the bulb, and the fourth turns it on.
+// Everyone who logs in, or continues as a guest, has to finish them before the rest of glo opens. See "locked" below.
+// With an account the answers are saved (netlify/functions/style.mjs), so nobody has to do this twice.
 // Loaded before app.js, which draws the pages. The words in "options" match the "for" lists in data.js.
 const QUIZ = (() => {
   const GROUPS = [
@@ -25,7 +27,7 @@ const QUIZ = (() => {
       { id: "where", q: "Where will you wear it most?", options: ["school", "going out", "sports", "at home"] },
       { id: "extras", q: "Which accessories do you like?", options: ["bags", "jewelry", "sunglasses", "hair clips"] }] },
   ];
-  let open = null;
+  let open = null, picked = {}, setup = false, begun = false, leaving; // picked: answers not sent yet, kept in case the page redraws
   const group = (id) => GROUPS.find((g) => g.id === id);
   const all = () => S.lit.length === GROUPS.length;
   const next = () => GROUPS.find((g) => !S.lit.includes(g.id))?.id || null;
@@ -54,9 +56,9 @@ const QUIZ = (() => {
 
   /* ---------- What sits beside it ---------- */
   const tabs = () => GROUPS.map((g) => { const on = S.lit.includes(g.id); return `<button type="button" class="${on ? "lit" : ""}" data-act="group" data-arg="${g.id}" ${open === g.id ? 'aria-current="step"' : ""}>${art({ art: g.art, c: on ? "#ffe07a" : "#fbf9f5" })}<span>${g.name}</span><small>${on ? "Glowing" : "To do"}</small></button>`; }).join("");
-  const form = (g) => { const a = S.quiz[g.id] || {};
-    return `<form id="groupform" class="form" data-group="${g.id}" aria-labelledby="grouphead"><h2 id="grouphead" tabindex="-1">${g.name}${g.id === "outfit" ? " and accessories" : ""}</h2><p class="hint">Skip anything you’re not sure about.</p>
-      ${g.ask.map((x) => `<fieldset><legend>${x.q}</legend>${chips(x.id, x.options, x.id === "vibes" ? S.vibes : a[x.id] || [], !x.one)}</fieldset>`).join("")}</form>`; };
+  const form = (g) => { const a = picked[g.id] || { ...S.quiz[g.id], ...(g.id === "outfit" ? { vibes: S.vibes } : {}) };
+    return `<form id="groupform" class="form" data-group="${g.id}" aria-labelledby="grouphead"><h2 id="grouphead" tabindex="-1">${g.name}${g.id === "outfit" ? " and accessories" : ""}</h2><p class="hint">Pick at least one answer. You can skip a question you’re not sure about.</p>
+      ${g.ask.map((x) => `<fieldset><legend>${x.q}</legend>${chips(x.id, x.options, a[x.id] || [], !x.one)}</fieldset>`).join("")}</form>`; };
   // Kept outside the form so it can stay on screen on phones. The button still sends the form.
   const buttons = () => { if (!open) return ""; const g = group(open);
     return `<p class="error" id="group-error" role="alert" hidden>Pick at least one answer, or choose “Not for me”.</p>
@@ -65,15 +67,32 @@ const QUIZ = (() => {
     <div class="resultmatch">${avatar(m.c.look)}<div><h3>${m.c.name} is your closest match</h3><ul class="why">${m.why.map((w) => `<li>${w}</li>`).join("")}</ul></div></div>
     <div class="row"><a class="btn" href="#home">See my picks</a><a class="btn quiet" href="#profile/${m.c.id}">See their looks</a></div><p class="fine">Tap a group to change your answers.</p></section>`; };
   const panel = () => (open ? form(group(open)) : result());
+  const basics = () => `<div class="form"><fieldset><legend>What are you after?</legend>${chips("goal", GOALS, [S.goal], false)}</fieldset>
+      <div class="field"><label for="budget">What’s your budget? <output id="budgetout">${money(S.budget)}</output></label><input id="budget" type="range" min="15" max="300" step="5" value="${S.budget}"><p class="ends"><span>$15</span><span>$300</span></p></div></div>`;
+  const room = () => `<div class="room ${all() ? "full" : ""}" id="room">${bulb()}<p id="bulbstatus">${status()}</p></div>`;
+
+  /* ---------- The page after logging in: a start screen, one form at a time, then the light and on to For you ---------- */
+  const LIT_FOR = 4500; // how long the lit bulb stays up before For you opens
+  const lit = () => `<section class="litup"><h2 id="grouphead" tabindex="-1">You’re all lit up</h2><p>Opening your picks…</p><a class="btn" href="#home">Continue</a></section>`;
+  function setupPage() {
+    const start = !begun && !S.lit.length;
+    return `<div class="quiz ${all() ? "done" : start ? "start" : ""}">${room()}
+      <div class="quizside">${start
+        ? `<h1>First, light up your glo</h1><p class="lead">Four short forms, then you’re in. Each one adds some glow, and the last one turns the light on.</p><div id="basics">${basics()}</div>`
+        : `<h1 class="sr">Light up your glo</h1><div class="groups" id="groups" role="group" aria-label="Forms">${tabs()}</div><div id="grouppanel">${all() ? lit() : panel()}</div>`}</div>
+      <div id="groupactions">${start ? `<div class="row">${btn("Start", "startforms", "", "glowbtn")}</div>` : buttons()}</div></div>
+    ${ACCOUNT.user() ? `<details class="leaving"><summary>Membership and account</summary><p><a href="#membership">Manage your membership</a></p>${ACCOUNT.settings()}</details>` : ""}`;
+  }
+  // The menu and the rest of glo arrive by themselves. Replaces this page, so Back doesn't return to it.
+  function moveOn() { clearTimeout(leaving); leaving = setTimeout(() => { if (setup && all() && route()[0] === "match") location.replace("#home"); }, LIT_FOR); }
 
   function page() {
     if (!open || S.lit.includes(open)) open = next();
+    if (setup) return setupPage();
     return `<h1>Light up your glo</h1><p class="lead">Four forms, all about you. Each one adds some glow, and the last one turns the light on.</p>
-    <div class="quiz"><div class="room ${all() ? "full" : ""}" id="room">${bulb()}<p id="bulbstatus">${status()}</p></div>
+    <div class="quiz">${room()}
       <div class="quizside"><div class="groups" id="groups" role="group" aria-label="Forms">${tabs()}</div><div id="grouppanel">${panel()}</div></div><div id="groupactions">${buttons()}</div></div>
-    <section id="basics"><h2>Your goal and budget</h2><p>These help pick your match. Changes save as you go.</p><div class="form">
-      <fieldset><legend>What are you after?</legend>${chips("goal", GOALS, [S.goal], false)}</fieldset>
-      <div class="field"><label for="budget">What’s your budget? <output id="budgetout">${money(S.budget)}</output></label><input id="budget" type="range" min="15" max="300" step="5" value="${S.budget}"><p class="ends"><span>$15</span><span>$300</span></p></div></div></section>`;
+    <section id="basics"><h2>Your goal and budget</h2><p>These help pick your match. Changes save as you go.</p>${basics()}</section>`;
   }
 
   /* ---------- Finishing a form ---------- */
@@ -81,7 +100,7 @@ const QUIZ = (() => {
     const wasAll = all(), isNew = !S.lit.includes(id);
     if (given) S.quiz[id] = given; else delete S.quiz[id];
     if (id === "outfit") S.vibes = given?.vibes || [];
-    if (isNew) S.lit.push(id);
+    delete picked[id]; if (isNew) S.lit.push(id);
     const cat = group(id).cat; S.cats = given ? [...new Set([...S.cats, cat])] : S.cats.filter((c) => c !== cat);
     if (all()) S.matched = true;
     save(); open = next();
@@ -90,23 +109,78 @@ const QUIZ = (() => {
     if (isNew) { el.classList.remove("pulse"); void el.getBoundingClientRect(); el.classList.add("pulse"); }
     if (all() && !wasAll) { el.classList.add("full", "ignite"); $("#room").classList.add("full", "ignite"); }
     el.setAttribute("aria-label", `Lightbulb. ${status()}.`); $("#bulbstatus").textContent = status();
-    showPanel(); $("#room").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    showPanel();
+    if (setup && all()) { $(".quiz").classList.add("done"); $("#grouppanel").innerHTML = lit(); $("#grouphead").focus({ preventScroll: true }); moveOn(); }
+    if (setup) return window.scrollTo(0, 0);
+    $("#room").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
   function showPanel() { $("#groups").innerHTML = tabs(); $("#grouppanel").innerHTML = panel(); $("#groupactions").innerHTML = buttons(); $("#grouphead").focus({ preventScroll: true }); }
 
+  function read(f) { const d = new FormData(f), given = {}; group(f.dataset.group).ask.forEach((x) => { const a = d.getAll(x.id); if (a.length) given[x.id] = a; }); return given; }
+  const problem = (text) => { $("#group-error").textContent = text; $("#group-error").hidden = false; };
+  // One form can be "not for me", but not all four: there has to be something to match on.
+  function skip(id) {
+    if (GROUPS.every((g) => g.id === id || (S.lit.includes(g.id) && !S.quiz[g.id]))) { problem("Answer at least one of the four forms, so we can find your match."); return $("#groupform input").focus(); }
+    finish(id, null);
+  }
+
+  /* ---------- Has to be finished first ---------- */
+  // Creators, brands and memberships have their own pages, which stay open. So does the first page, with Privacy and logging out.
+  const OPEN = ["welcome", "match", "studio", "brands", "membership"];
+  // Only locks once we know an account has no finished answers, so a slow or broken connection never shuts anyone out.
+  const locked = () => !S.matched && !BRANDS.approved() && (ACCOUNT.user() ? loaded === ACCOUNT.user().id : S.joined);
+  const blocks = (v) => locked() && !OPEN.includes(v);
+  // True while the forms have the screen to themselves. Stays true on the last step, so the menu doesn't jump in as the light turns on.
+  const alone = (v) => (setup = v === "match" ? setup || locked() : v === "membership" && locked());
+
+  /* ---------- Saving to an account ---------- */
+  let loaded = null, loading = null, last = "", timer;
+  const bundle = () => ({ quiz: S.quiz, lit: S.lit, goal: S.goal, budget: S.budget, vibes: S.vibes, cats: S.cats, shade: S.shade });
+  // Keeps only answers that still exist, in case the questions changed since they were saved.
+  function clean(a) {
+    const from = (x, options) => (Array.isArray(x) ? options.filter((o) => x.includes(o)) : []), quiz = {};
+    for (const g of GROUPS) { const given = Object.fromEntries(g.ask.map((x) => [x.id, from(a.quiz?.[g.id]?.[x.id], x.options)]).filter(([, v]) => v.length)); if (Object.keys(given).length) quiz[g.id] = given; }
+    return { quiz, lit: from(a.lit, GROUPS.map((g) => g.id)), goal: GOALS.includes(a.goal) ? a.goal : GOALS[0], budget: Math.min(300, Math.max(15, Number(a.budget) || 60)), vibes: from(a.vibes, VIBES), cats: from(a.cats, CATS), shade: SHADES.clean(a.shade) };
+  }
+  // Waits a few seconds at most. If it takes longer, the answers still arrive when they're ready.
+  const load = () => Promise.race([loading ||= get().finally(() => { loading = null; }), new Promise((r) => setTimeout(r, 5000))]);
+  async function get() {
+    const u = ACCOUNT.user(); if (!u || loaded === u.id) return;
+    try {
+      const { answers: kept } = await MEMBER.api("style"); if (ACCOUNT.user()?.id !== u.id) return;
+      const theirs = kept && clean(kept), mine = !S.quizBy || S.quizBy === u.id, before = JSON.stringify(bundle());
+      // The account's answers win, unless this tab has newer ones that didn't save, or a guest finished here first.
+      const keep = mine && (!theirs || (S.quizBy && S.unsaved) || (all() && theirs.lit.length < GROUPS.length));
+      if (!keep) { const f = fresh(); Object.assign(S, theirs || { quiz: f.quiz, lit: f.lit, goal: f.goal, budget: f.budget, vibes: f.vibes, cats: f.cats, shade: f.shade }); S.matched = all(); picked = {}; }
+      if (keep && !S.quizBy) S.shade ||= theirs?.shade || null; // guests can’t have shades, so keep the saved ones
+      S.quizBy = u.id; loaded = u.id; last = JSON.stringify(bundle());
+      if (keep && S.lit.length && last !== JSON.stringify(theirs)) push();
+      save(); const v = route()[0];
+      if (blocks(v) || (v === "match" && locked() && !setup)) render(true);
+      else if (last !== before && ["home", "creators", "profile", "basket", "match", "me", "shades"].includes(v) && !document.activeElement?.closest("#meform, #toteform")) render();
+    } catch { /* nothing is locked, and this tries again next time the page loads */ }
+  }
+  function sync() { if (!loaded || loaded !== ACCOUNT.user()?.id) return; const now = JSON.stringify(bundle()); if (now !== last) { last = now; push(); } }
+  function push() { S.unsaved = true; clearTimeout(timer); timer = setTimeout(flush, 500); }
+  async function flush() {
+    clearTimeout(timer); if (!S.unsaved || !loaded || loaded !== ACCOUNT.user()?.id) return;
+    const sent = last; try { await MEMBER.api("style", "PUT", { answers: bundle() }); if (sent === last) { S.unsaved = false; save(); } } catch { /* tries again on the next change or visit */ }
+  }
+  function clear() { clearTimeout(timer); loaded = null; loading = null; clearTimeout(leaving); open = null; picked = {}; setup = begun = false; }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); });
+
   document.addEventListener("submit", (e) => {
     const f = e.target; if (f.id !== "groupform") return;
-    e.preventDefault(); const d = new FormData(f), given = {};
-    group(f.dataset.group).ask.forEach((x) => { const a = d.getAll(x.id); if (a.length) given[x.id] = a; });
-    if (!Object.keys(given).length) { $("#group-error").hidden = false; return $("input", f).focus(); }
+    e.preventDefault(); const given = read(f);
+    if (!Object.keys(given).length) { problem("Pick at least one answer, or choose “Not for me”."); return $("input", f).focus(); }
     finish(f.dataset.group, given);
   });
   document.addEventListener("input", (e) => {
-    if (e.target.closest("#groupform")) $("#group-error").hidden = true;
+    const f = e.target.closest("#groupform"); if (f) { $("#group-error").hidden = true; picked[f.dataset.group] = read(f); }
     if (!e.target.closest("#basics")) return;
     if (e.target.name === "goal") S.goal = e.target.value;
     if (e.target.id === "budget") S.budget = +e.target.value;
-    save(); if (!open) $("#grouppanel").innerHTML = panel();
+    save(); if (!open && !setup) $("#grouppanel").innerHTML = panel();
   });
-  return { page, answers, shared, actions: { group(id) { open = id; showPanel(); }, skipgroup(id) { finish(id, null); } } };
+  return { page, answers, shared, groups: GROUPS, load, sync, flush, clear, blocks, alone, locked, untouched: () => setup && !S.lit.length && !Object.keys(picked).length, actions: { group(id) { open = id; showPanel(); }, skipgroup: skip, startforms() { begun = true; render(true); } } };
 })();
