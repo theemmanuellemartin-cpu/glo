@@ -306,19 +306,26 @@ V.studio = (a) => STUDIO.page(a);
 V.brands = (a) => BRANDS.page(a);
 
 /* ---------- Drawing the page ---------- */
-const WIDE = ["shop", "tryon", "shades", "membership", "studio"]; // in the side menu on laptops, and at the top on phones
-const tabs = () => [["home", "For you"], ["shop", "Shop"], ["creators", "Creators"], ["play", "Play"], ["basket", MEMBER.level > 1 ? "Totes" : "Basket"], ...(MEMBER.level > 1 ? [["drops", "Drops"]] : []), ["friends", "Friends"], ["me", "Me"], ["tryon", "Try on"], ...(MEMBER.level > 1 ? [["shades", "Shades"]] : []), ["membership", "Membership"], ...(STUDIO.approved() ? [["studio", "Studio"]] : [])];
+const WIDE = ["shop", "tryon", "shades", "studio"]; // in the side menu on laptops, and at the top on phones
+const tabs = () => [["home", "For you"], ["shop", "Shop"], ["creators", "Creators"], ["play", "Play"], ...(MEMBER.level > 1 ? [["drops", "Drops"]] : []), ["friends", "Friends"], ["me", "Me"], ["tryon", "Try on"], ...(MEMBER.level > 1 ? [["shades", "Shades"]] : []), ...(STUDIO.approved() ? [["studio", "Studio"]] : [])];
+// Membership and the tote sit at the top right on every screen. The rest of these are only there on phones, where the menu has less room.
+function topIcons(active) {
+  const own = BRANDS.approved() ? ["brands", "My brand"] : STUDIO.approved() ? ["studio", "Studio"] : null;
+  const link = ([id, l], kind, n = "") => `<a class="tryicon ${kind}" href="#${id}" ${active === id ? 'aria-current="page"' : ""}><span class="ni">${icon(id)}${n}</span><span class="toplabel">${l}</span></a>`;
+  return `${own ? link(own, "phoneonly") : ""}${link(["tryon", "Try on"], "phoneonly")}${link(["shop", "Shop"], "phoneonly")}${link(["membership", "Membership"], own ? "pinned laptoponly" : "pinned")}${link(["basket", MEMBER.level > 1 ? "Totes" : "Basket"], "pinned", counted(S.basket.length, "items"))}`;
+}
 const counted = (n, what) => (n ? `<i>${n}<span class="sr"> ${what}</span></i>` : "");
 function drawNav() {
   const [v, a] = route(), active = { profile: person(a)?.kind === "friend" ? "friends" : "creators", match: "home", checkout: "basket" }[v] || v;
+  if ($("#baricons")) $("#baricons").innerHTML = topIcons(active);
   const side = { studio: STUDIO, brands: BRANDS }[v]; const bare = (!!side && !side.approved()) || QUIZ.alone(v); $("#nav").hidden = v === "welcome" || bare;
   document.body.classList.toggle("no-nav", bare);
   if (side?.approved()) { // creators and brands get their own menus
     $("#nav").classList.toggle("many", side.tabs().length > 6); const here = !a ? v : `${v}/${/^(m|to)-/.test(a) ? "messages" : a}`;
     $("#nav").innerHTML = side.tabs().map(([id, l, n, pic]) => `<a href="#${id}" ${here === id ? 'aria-current="page"' : ""}><span class="ni">${icon(pic || { "studio/page": "me", "studio/questions": "questions", "studio/chat": "chat", "studio/deals": "deals" }[id] || id)}${n === "!" ? `<i>!<span class="sr"> new messages</span></i>` : counted(n, "waiting")}</span>${l}</a>`).join(""); return;
   }
-  $("#nav").classList.toggle("many", MEMBER.level > 1);
-  $("#nav").innerHTML = tabs().map(([id, l]) => `<a href="#${id}" class="${WIDE.includes(id) ? "wideonly" : ""}" ${active === id ? 'aria-current="page"' : ""}><span class="ni">${icon(id)}${id === "basket" ? counted(S.basket.length, "items") : id === "drops" ? counted(MEMBER.unseen(), "new") : ""}</span>${l}</a>`).join("");
+  $("#nav").classList.remove("many");
+  $("#nav").innerHTML = tabs().map(([id, l]) => `<a href="#${id}" class="${WIDE.includes(id) ? "wideonly" : ""}" ${active === id ? 'aria-current="page"' : ""}><span class="ni">${icon(id)}${id === "drops" ? counted(MEMBER.unseen(), "new") : ""}</span>${l}</a>`).join("");
 }
 function route() { const [v, a] = decodeURIComponent(location.hash.slice(1)).split("/"); return [V[v] ? v : "welcome", a]; }
 let last = "";
@@ -331,7 +338,7 @@ function render(moved) {
   if (v === "studio") $("#bar").innerHTML = `<a class="studiologo" href="#studio" aria-label="glo studio">${LOGO()}<span>for creators</span></a><a class="leave" href="#home">Back to glo</a>`;
   else if (v === "brands") $("#bar").innerHTML = `<a class="studiologo" href="#brands" aria-label="glo for brands">${LOGO()}<span>for brands</span></a><a class="leave" href="#home">Back to glo</a>`;
   else if (QUIZ.alone(v)) $("#bar").innerHTML = `<a href="#welcome" aria-label="glo, first page">${LOGO()}</a>${v === "membership" ? `<a class="leave" href="#match">Back to the forms</a>` : ACCOUNT.user() ? btn("Log out", "logout", "", "text") : `<a class="leave" href="#welcome">Back</a>`}`;
-  else $("#bar").innerHTML = welcome ? `<a href="#about" data-act="about">About and privacy</a>` : `<a href="#welcome" aria-label="glo, first page">${LOGO()}</a><div class="baricons">${BRANDS.approved() ? `<a class="tryicon" href="#brands">${icon("brands")} My brand</a>` : STUDIO.approved() ? `<a class="tryicon" href="#studio">${icon("studio")} Studio</a>` : `<a class="tryicon" href="#membership">${icon("membership")} Membership</a>`}<a class="tryicon" href="#tryon">${icon("tryon")} Try on</a><a class="tryicon" href="#shop">${icon("shop")} Shop</a></div>`;
+  else $("#bar").innerHTML = welcome ? `<a href="#about" data-act="about">About and privacy</a>` : `<a href="#welcome" aria-label="glo, first page">${LOGO()}</a><div class="baricons" id="baricons"></div>`;
   drawNav();
   $("#main").innerHTML = V[v](a);
   if (v === "tryon") TRY.shown();
