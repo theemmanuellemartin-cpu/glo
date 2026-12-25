@@ -5,28 +5,55 @@
 const QUIZ = (() => {
   const GROUPS = [
     { id: "hair", name: "Hair", art: "curl", cat: "hair", ask: [
-      { id: "type", q: "What’s your hair like?", one: true, options: ["straight", "wavy", "curly", "coily", "covered"] },
-      { id: "length", q: "How long is it?", one: true, options: ["short", "medium", "long"] },
-      { id: "want", q: "What do you want for it?", options: ["heatless curls", "quick styles", "shine", "less frizz"] },
-      { id: "time", q: "How long do you like to spend on it?", one: true, options: ["under 5 minutes", "about 15 minutes", "I take my time"] }] },
+      { id: "type", q: "What’s your hair like?", one: true, options: ["straight", "wavy", "curly", "coily", "locs", "braids or twists", "covered"] },
+      { id: "length", q: "How long is it?", one: true, options: ["short", "medium", "long", "extra long"] },
+      { id: "want", q: "What do you want for it?", options: ["heatless curls", "quick styles", "shine", "less frizz", "beachy waves", "scalp care"] },
+      { id: "time", q: "How long do you like to spend on it?", one: true, options: ["under 5 minutes", "about 15 minutes", "I take my time"] },
+      { id: "endofday", q: "How is it by the end of the day?", one: true, options: ["still soft", "dry and frizzy", "oily at the roots", "tangled"] },
+      { id: "styles", q: "How do you usually wear it?", options: ["down", "ponytails", "buns", "half up", "protective styles", "under a scarf or hat"] },
+      { id: "wash", q: "How often do you wash it?", one: true, options: ["most days", "a few times a week", "once a week", "less than once a week"] },
+      { id: "heat", q: "Do you use hot tools?", one: true, options: ["no heat", "now and then", "heat most days"] },
+      { id: "add", q: "What do you like to put in it?", options: ["claw clips", "ribbons", "headbands", "scrunchies", "beads or cuffs", "nothing extra"] }] },
     { id: "skincare", name: "Skincare", art: "pump", cat: "skincare", ask: [
       { id: "feel", q: "How does your skin usually feel?", one: true, options: ["dry", "oily", "in between", "not sure"] },
-      { id: "want", q: "What do you want help with?", options: ["washing my face", "sun protection", "soft lips"] },
+      { id: "want", q: "What do you want help with?", options: ["washing my face", "sun protection", "soft lips", "everyday moisture", "spots", "glowing skin"] },
       { id: "steps", q: "How many steps feels right?", one: true, options: ["one or two", "three or more", "no idea yet"] },
-      { id: "scent", q: "Do you like scented products?", one: true, options: ["fragrance-free please", "a scent is fine"] }] },
+      { id: "scent", q: "Do you like scented products?", one: true, options: ["fragrance-free please", "a scent is fine"] },
+      { id: "smell", q: "Which scents do you like?", options: ["vanilla", "fruity", "honey", "fresh and herbal"] },
+      { id: "clock", q: "When do you do your skincare?", one: true, options: ["mornings", "bedtime", "morning and night", "when I remember"] },
+      { id: "texture", q: "Which textures do you like?", options: ["light and watery", "rich and creamy", "milky", "oils", "face mists"] },
+      { id: "sun", q: "How much are you outside?", one: true, options: ["mostly indoors", "outside a little", "outside a lot"] },
+      { id: "treats", q: "What else do you like?", options: ["body mist", "lip masks", "face masks", "hand care"] }] },
     { id: "makeup", name: "Makeup", art: "tint", cat: "makeup", ask: [
       { id: "level", q: "How much do you like to wear?", one: true, options: ["just starting", "a little", "a full look"] },
       { id: "want", q: "What do you want to try?", options: ["lip color", "blush", "glow", "makeup that lasts"] },
       { id: "finish", q: "Which finish is more you?", one: true, options: ["barely there", "dewy", "bold"] },
-      { id: "when", q: "When would you wear it?", options: ["every day", "weekends", "special events"] }] },
+      { id: "when", q: "When would you wear it?", options: ["every day", "weekends", "special events"] },
+      { id: "base", q: "What do you like on your skin?", options: ["bare skin", "a little coverage", "more coverage", "primer"] },
+      { id: "lips", q: "What do you like on your lips?", options: ["balm", "lip tint", "shiny lips", "lip liner"] },
+      { id: "cheeks", q: "Which kind of blush do you like?", options: ["cream blush", "liquid blush", "powder blush"] },
+      { id: "eyes", q: "What about your eyes?", options: ["mascara", "eyeliner", "eyeshadow", "brows", "bare eyes"] },
+      { id: "minutes", q: "How long do you have to do it?", one: true, options: ["2 minutes", "10 minutes", "as long as it takes"] },
+      { id: "tools", q: "How do you put it on?", options: ["fingers", "brushes", "a sponge or puff"] }] },
     { id: "outfit", name: "Outfit", art: "tee", cat: "clothing", ask: [
       { id: "vibes", q: "Which words sound like you?", options: VIBES },
-      { id: "wear", q: "What do you wear most?", options: ["tees", "hoodies", "jeans", "sneakers"] },
+      { id: "wear", q: "What do you wear most?", options: ["tees", "tanks", "hoodies", "cardigans", "jeans", "sweatpants", "skirts", "sneakers"] },
       { id: "fit", q: "How do you like clothes to fit?", options: ["baggy", "relaxed", "fitted"] },
-      { id: "colors", q: "Which colors do you reach for?", options: ["neutrals", "pinks", "blues"] },
+      { id: "colors", q: "Which colors do you reach for?", options: ["neutrals", "black", "white", "browns", "pinks", "reds", "purples", "blues", "greens", "yellows"] },
       { id: "where", q: "Where will you wear it most?", options: ["school", "going out", "sports", "at home"] },
-      { id: "extras", q: "Which accessories do you like?", options: ["bags", "jewelry", "sunglasses", "hair clips"] }] },
+      { id: "extras", q: "Which accessories do you like?", options: ["bags", "jewelry", "sunglasses", "hair clips"] },
+      { id: "shoes", q: "Besides sneakers, which shoes do you like?", options: ["ballet flats", "boots", "sandals", "slides"] },
+      { id: "carry", q: "What do you carry?", options: ["a tote", "a crossbody", "a shoulder bag", "a belt bag", "a water bottle"] },
+      { id: "metal", q: "Gold or silver?", options: ["gold jewelry", "silver jewelry", "no jewelry"] },
+      { id: "logos", q: "How do you feel about logos?", one: true, options: ["love a logo", "small logos only", "no logos"] },
+      { id: "matters", q: "What matters most in an outfit?", options: ["comfort", "looking put together", "standing out", "wearing it on repeat"] },
+      { id: "weather", q: "What’s the weather like where you live?", one: true, options: ["hot most of the year", "cold winters", "a bit of everything"] },
+      { id: "spending", q: "How do you like to shop?", one: true, options: ["small treats", "saving up for one thing", "a mix of both"] }] },
   ];
+  // The stops on the budget slider: small steps at the start, where most budgets are, then bigger ones.
+  const upTo = (from, to, by) => Array.from({ length: (to - from) / by }, (_, i) => from + by * (i + 1));
+  const BUDGETS = [15, ...upTo(15, 100, 5), ...upTo(100, 300, 10), ...upTo(300, 1000, 50), ...upTo(1000, 5000, 250)];
+  const budgetStep = (n) => BUDGETS.reduce((best, b, i) => (Math.abs(b - n) < Math.abs(BUDGETS[best] - n) ? i : best), 0);
   let open = null, picked = {}, setup = false, begun = false, leaving; // picked: answers not sent yet, kept in case the page redraws
   const group = (id) => GROUPS.find((g) => g.id === id);
   const all = () => S.lit.length === GROUPS.length;
@@ -57,7 +84,7 @@ const QUIZ = (() => {
   /* ---------- What sits beside it ---------- */
   const tabs = () => GROUPS.map((g) => { const on = S.lit.includes(g.id); return `<button type="button" class="${on ? "lit" : ""}" data-act="group" data-arg="${g.id}" ${open === g.id ? 'aria-current="step"' : ""}>${art({ art: g.art, c: on ? "#ffe07a" : "#fbf9f5" })}<span>${g.name}</span><small>${on ? "Glowing" : "To do"}</small></button>`; }).join("");
   const form = (g) => { const a = picked[g.id] || { ...S.quiz[g.id], ...(g.id === "outfit" ? { vibes: S.vibes } : {}) };
-    return `<form id="groupform" class="form" data-group="${g.id}" aria-labelledby="grouphead"><h2 id="grouphead" tabindex="-1">${g.name}${g.id === "outfit" ? " and accessories" : ""}</h2><p class="hint">Pick at least one answer. You can skip a question you’re not sure about.</p>
+    return `<form id="groupform" class="form" data-group="${g.id}" aria-labelledby="grouphead"><h2 id="grouphead" tabindex="-1">${g.name}${g.id === "outfit" ? " and accessories" : ""}</h2><p class="hint">${g.ask.length} quick questions. Answer at least one and skip any you like. More answers mean better picks.</p>
       ${g.ask.map((x) => `<fieldset><legend>${x.q}</legend>${chips(x.id, x.options, a[x.id] || [], !x.one)}</fieldset>`).join("")}</form>`; };
   // Kept outside the form so it can stay on screen on phones. The button still sends the form.
   const buttons = () => { if (!open) return ""; const g = group(open);
@@ -68,7 +95,7 @@ const QUIZ = (() => {
     <div class="row"><a class="btn" href="#home">See my picks</a><a class="btn quiet" href="#profile/${m.c.id}">See their looks</a></div><p class="fine">Tap a group to change your answers.</p></section>`; };
   const panel = () => (open ? form(group(open)) : result());
   const basics = () => `<div class="form"><fieldset><legend>What are you after?</legend>${chips("goal", GOALS, [S.goal], false)}</fieldset>
-      <div class="field"><label for="budget">What’s your budget? <output id="budgetout">${money(S.budget)}</output></label><input id="budget" type="range" min="15" max="300" step="5" value="${S.budget}"><p class="ends"><span>$15</span><span>$300</span></p></div></div>`;
+      <div class="field"><label for="budget">What’s your budget? <output id="budgetout">${money(S.budget)}</output></label><input id="budget" type="range" min="0" max="${BUDGETS.length - 1}" step="1" value="${budgetStep(S.budget)}" aria-valuetext="${money(S.budget)}"><p class="ends"><span>${money(BUDGETS[0])}</span><span>${money(BUDGETS.at(-1))}</span></p></div></div>`;
   const room = () => `<div class="room ${all() ? "full" : ""}" id="room">${bulb()}<p id="bulbstatus">${status()}</p></div>`;
 
   /* ---------- The page after logging in: a start screen, one form at a time, then the light and on to For you ---------- */
@@ -78,7 +105,7 @@ const QUIZ = (() => {
     const start = !begun && !S.lit.length;
     return `<div class="quiz ${all() ? "done" : start ? "start" : ""}">${room()}
       <div class="quizside">${start
-        ? `<h1>First, light up your glo</h1><p class="lead">Four short forms, then you’re in. Each one adds some glow, and the last one turns the light on.</p><div id="basics">${basics()}</div>`
+        ? `<h1>First, light up your glo</h1><p class="lead">Four forms, then you’re in. Skip any question you like. Each form adds some glow, and the last one turns the light on.</p><div id="basics">${basics()}</div>`
         : `<h1 class="sr">Light up your glo</h1><div class="groups" id="groups" role="group" aria-label="Forms">${tabs()}</div><div id="grouppanel">${all() ? lit() : panel()}</div>`}</div>
       <div id="groupactions">${start ? `<div class="row">${btn("Start", "startforms", "", "glowbtn")}</div>` : buttons()}</div></div>
     ${ACCOUNT.user() ? `<details class="leaving"><summary>Membership and account</summary><p><a href="#membership">Manage your membership</a></p>${ACCOUNT.settings()}</details>` : ""}`;
@@ -125,8 +152,8 @@ const QUIZ = (() => {
   }
 
   /* ---------- Has to be finished first ---------- */
-  // Creators, brands and memberships have their own pages, which stay open. So does the first page, with Privacy and logging out.
-  const OPEN = ["welcome", "match", "studio", "brands", "membership"];
+  // Creators, brands and memberships have their own pages, which stay open. So do the first page, where people can log out, and About, FAQ and Privacy.
+  const OPEN = ["welcome", "match", "studio", "brands", "membership", "about", "faq", "privacy"];
   // Only locks once we know an account has no finished answers, so a slow or broken connection never shuts anyone out.
   const locked = () => !S.matched && !BRANDS.approved() && (ACCOUNT.user() ? loaded === ACCOUNT.user().id : S.joined);
   const blocks = (v) => locked() && !OPEN.includes(v);
@@ -140,7 +167,7 @@ const QUIZ = (() => {
   function clean(a) {
     const from = (x, options) => (Array.isArray(x) ? options.filter((o) => x.includes(o)) : []), quiz = {};
     for (const g of GROUPS) { const given = Object.fromEntries(g.ask.map((x) => [x.id, from(a.quiz?.[g.id]?.[x.id], x.options)]).filter(([, v]) => v.length)); if (Object.keys(given).length) quiz[g.id] = given; }
-    return { quiz, lit: from(a.lit, GROUPS.map((g) => g.id)), goal: GOALS.includes(a.goal) ? a.goal : GOALS[0], budget: Math.min(300, Math.max(15, Number(a.budget) || 60)), vibes: from(a.vibes, VIBES), cats: from(a.cats, CATS), shade: SHADES.clean(a.shade) };
+    return { quiz, lit: from(a.lit, GROUPS.map((g) => g.id)), goal: GOALS.includes(a.goal) ? a.goal : GOALS[0], budget: Math.min(BUDGETS.at(-1), Math.max(BUDGETS[0], Number(a.budget) || 60)), vibes: from(a.vibes, VIBES), cats: from(a.cats, CATS), shade: SHADES.clean(a.shade) };
   }
   // Waits a few seconds at most. If it takes longer, the answers still arrive when they're ready.
   const load = () => Promise.race([loading ||= get().finally(() => { loading = null; }), new Promise((r) => setTimeout(r, 5000))]);
@@ -179,7 +206,7 @@ const QUIZ = (() => {
     const f = e.target.closest("#groupform"); if (f) { $("#group-error").hidden = true; picked[f.dataset.group] = read(f); }
     if (!e.target.closest("#basics")) return;
     if (e.target.name === "goal") S.goal = e.target.value;
-    if (e.target.id === "budget") S.budget = +e.target.value;
+    if (e.target.id === "budget") { S.budget = BUDGETS[+e.target.value]; $("#budgetout").textContent = money(S.budget); e.target.setAttribute("aria-valuetext", money(S.budget)); }
     save(); if (!open && !setup) $("#grouppanel").innerHTML = panel();
   });
   return { page, answers, shared, groups: GROUPS, load, sync, flush, clear, blocks, alone, locked, untouched: () => setup && !S.lit.length && !Object.keys(picked).length, actions: { group(id) { open = id; showPanel(); }, skipgroup: skip, startforms() { begun = true; render(true); } } };

@@ -44,7 +44,7 @@ This is a planning checklist, not legal advice. Rules differ by place and keep c
 - [ ] Guides from 2026 say Sephora's program runs on Rakuten Advertising, and Target and adidas use Impact. Check each store's own website, because programs change.
 - [ ] Tell each program that glo is for teens, and check its rules before you apply. Some don't accept sites used by children, or need the owner to be 18 or older.
 - [ ] Affiliate links can set cookies that count sales. Ask the lawyer whether you need permission first, especially for under-13s and in the EU and UK.
-- [ ] **Get permission for the product photos.** glo shows the stores' own photos for all 80 products from 57 brands (in `products/`), and nobody has asked the brands yet. Some show models, who have rights in their photos too. The photos belong to them, and some show their logos. Many affiliate programs give you photos you're allowed to use, so join those first, then swap these out or ask each brand. To take one down, remove `photo: true` from its line in `data.js` and delete its file, and glo shows the drawing again.
+- [ ] **Get permission for the product photos.** glo shows the stores' own photos for all 82 products from 59 brands (in `products/`), and nobody has asked the brands yet. Some show models, who have rights in their photos too. The photos belong to them, and some show their logos. The first page also shows 11 of them around a phone (`POPPING` and `phone()` in `app.js`). That looks more like advertising, so ask those brands first. Many affiliate programs give you photos you're allowed to use, so join those first, then swap these out or ask each brand. To take one down, remove `photo: true` from its line in `data.js` and delete its file, and glo shows the drawing again.
 - [ ] Open every product link once and check that it's the right item. Stores block automatic checks, and pages move when something sells out.
 - [ ] Pull live prices from the stores, or show the date each price was checked.
 - [ ] Label paid or commission picks clearly, beside the pick, in words teens understand.
@@ -89,7 +89,7 @@ Right now players vote with example friends, whose looks and votes are made up. 
 - [ ] Legal review finished for every launch location.
 - [ ] Privacy and terms pages live.
 - [ ] Sign-up, parent permission, unsubscribe and deletion all tested from start to finish.
-- [ ] Demo wording removed from the site **only after** everything above is done. The Privacy section in `index.html` must be updated at the same time.
+- [ ] Demo wording removed from the site **only after** everything above is done. The Privacy page in `app.js` must be updated at the same time.
 
 ## Where to read more
 - US: Federal Trade Commission, "Complying with COPPA: Frequently Asked Questions" (ftc.gov)

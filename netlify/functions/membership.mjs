@@ -15,7 +15,7 @@ const signedIn = forUser(async (req, user, context) => {
   const what = new URL(req.url).pathname.split("/").pop();
   if (req.method === "GET") {
     const { row, level, practice, creator } = await membership(user.id, { fresh: true });
-    return ok({ payments: payments(), adult: isAdult(user), level, practice, creator, paying: payments() ? row.level : 0, freeTry: row.freeTry, ...(practice || !(creator ? payments() && row.level : level) ? {} : { status: row.status, renewsAt: row.renewsAt, ending: row.ending }) });
+    return ok({ payments: payments(), adult: isAdult(user), level, practice, creator, paying: payments() ? row.level : 0, freeTry: row.freeTry, designs: level > 0 ? row.toteDesigns : {}, ...(practice || !(creator ? payments() && row.level : level) ? {} : { status: row.status, renewsAt: row.renewsAt, ending: row.ending }) });
   }
   const body = await req.json().catch(() => ({}));
 

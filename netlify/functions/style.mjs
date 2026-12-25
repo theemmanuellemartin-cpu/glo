@@ -20,7 +20,7 @@ export default forUser(async (req, user) => {
   const text = await req.text(); if (text.length > 10_000) return fail(413, "That’s too much to save.");
   let sent; try { sent = JSON.parse(text)?.answers; } catch { /* handled below */ }
   if (!plain(sent)) return fail(400, "Nothing to save.");
-  const quiz = Object.fromEntries(GROUPS.filter((g) => plain(sent.quiz?.[g])).map((g) => [g, Object.fromEntries(Object.entries(sent.quiz[g]).slice(0, 10).map(([k, v]) => [k.slice(0, 20), words(v)]))]));
+  const quiz = Object.fromEntries(GROUPS.filter((g) => plain(sent.quiz?.[g])).map((g) => [g, Object.fromEntries(Object.entries(sent.quiz[g]).slice(0, 20).map(([k, v]) => [k.slice(0, 20), words(v)]))]));
   const answers = { quiz, lit: words(sent.lit).filter((g) => GROUPS.includes(g)), goal: String(sent.goal ?? "").slice(0, 40), budget: Number(sent.budget) || 60, vibes: words(sent.vibes), cats: words(sent.cats), shade: shade(sent.shade) };
   await db.insert(styles).values({ userId: user.id, answers }).onConflictDoUpdate({ target: styles.userId, set: { answers, updatedAt: new Date() } });
   return ok({});

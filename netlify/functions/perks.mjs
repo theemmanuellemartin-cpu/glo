@@ -1,7 +1,7 @@
 // Level 2 extras: separate totes, questions for creators and price drops.
-import { and, count, desc, eq, gt } from "drizzle-orm";
+import { and, count, desc, eq, gt, sql } from "drizzle-orm";
 import { db } from "../../db/index.js";
-import { prices, questions, totes } from "../../db/schema.js";
+import { members, prices, questions, totes } from "../../db/schema.js";
 import { contactIn, NO_CONTACT, publicCreators } from "../lib/creators.js";
 import { fail, forUser, membership, ok } from "../lib/member.js";
 import { CREATORS, productIds } from "../lib/shop.js";
@@ -19,7 +19,7 @@ export default forUser(async (req, user) => {
 
   if (what === "totes") {
     if (req.method === "GET") return ok(await db.select({ id: totes.id, name: totes.name, items: totes.items }).from(totes).where(eq(totes.userId, user.id)).orderBy(totes.createdAt));
-    if (req.method === "DELETE") { await db.delete(totes).where(and(eq(totes.id, id), eq(totes.userId, user.id))); return ok({}); }
+    if (req.method === "DELETE") { await db.delete(totes).where(and(eq(totes.id, id), eq(totes.userId, user.id))); await db.update(members).set({ toteDesigns: sql`${members.toteDesigns} - ${id}::text` }).where(eq(members.userId, user.id)); return ok({}); }
     if (req.method === "PUT") {
       const name = String(body.name ?? "").trim().slice(0, 24), items = productIds(body.items);
       if (!UUID.test(body.id) || !name) return fail(400, "Give the tote a name.");

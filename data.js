@@ -31,6 +31,8 @@ const PRODUCTS = [
   { id: "ed-zip", brand: "Edikted", name: "Diva Zip Up Hoodie", price: 44, cat: "clothing", art: "hoodie", photo: true, c: "#f3bfd9", vibes: ["cozy", "street", "glam"], for: ["hoodies", "relaxed", "pinks", "school", "going out"], url: "https://edikted.com/products/s25338_light-pink", check: true },
   { id: "parke-mock", brand: "Parke", name: "Varsity Mockneck Sweatshirt", price: 130, cat: "clothing", art: "hoodie", photo: true, c: "#f0cfcf", wear: "hoodie", vibes: ["classic", "cozy", "clean"], for: ["hoodies", "relaxed", "pinks", "school", "weekends"], url: "https://www.parkeofficial.com/products/parke-varsity-mockneck-rose", check: true },
   { id: "sunny-cardi", brand: "House of Sunny", name: "Peggy Cardigan", price: 102, cat: "clothing", art: "jacket", photo: true, c: "#a9cdea", vibes: ["glam", "cozy", "classic"], for: ["fitted", "blues", "going out", "weekends"], url: "https://www.houseofsunny.co.uk/products/womens-knitwear-pale-blue-peggy-fur-trim-cardigan", check: true },
+  { id: "vs-pajama", brand: "Victoria’s Secret", name: "Signature Satin Long Pajama Set", price: 89.95, cat: "clothing", art: "jacket", photo: true, c: "#f8d3dc", vibes: ["cozy", "glam", "classic"], for: ["relaxed", "pinks", "at home", "weekends"], url: "https://www.victoriassecret.com/us/vs/sleepwear-and-lingerie-catalog/5000000279/-/a/generic-11254141-choice-7U81/signature-satin-long-pajama-set-print" },
+  { id: "prada-symbole", brand: "Prada", name: "Symbole Sunglasses", price: 525, cat: "clothing", art: "shades", photo: true, c: "#1d1d20", vibes: ["glam", "classic"], for: ["sunglasses", "neutrals", "going out", "special events"], url: "https://www.prada.com/us/en/p/prada-symbole-sunglasses/SPRB17_E16K_FE08Z_C_054", check: true },
   { id: "ed-jeans", brand: "Edikted", name: "Raelynn Baggy Jeans", price: 55, cat: "clothing", art: "jeans", photo: true, c: "#4d6c93", wear: "jeans", fit: "baggy", vibes: ["street", "cozy"], for: ["jeans", "baggy", "blues", "school", "going out"], url: "https://edikted.com/products/s14091_blue-washed", check: true },
   { id: "pp-jeans", brand: "Princess Polly", name: "Maryjo Super Baggy Jeans", price: 85, cat: "clothing", art: "jeans", photo: true, c: "#8fabc6", wear: "jeans", fit: "baggy", vibes: ["street", "clean"], for: ["jeans", "baggy", "blues", "school", "weekends"], url: "https://us.princesspolly.com/products/maryjo-mid-rise-super-baggy-jeans-mid-blue-wash", check: true },
   { id: "pp-straight", brand: "Princess Polly", name: "Fawcett Straight Leg Jeans", price: 75, cat: "clothing", art: "jeans", photo: true, c: "#6687ad", wear: "jeans", fit: "straight", vibes: ["classic", "clean"], for: ["jeans", "fitted", "blues", "school", "going out"], url: "https://us.princesspolly.com/products/fawcett-jeans-dark-wash-denim" },
@@ -88,6 +90,30 @@ const PRODUCTS = [
   { id: "mielle", brand: "Mielle", name: "Rosemary Mint Scalp & Hair Oil", price: 9.99, cat: "hair", art: "oil", photo: true, c: "#7a4a2c", vibes: ["classic", "cozy", "clean"], for: ["curly", "coily", "covered", "shine", "less frizz", "short", "medium", "long", "about 15 minutes"], url: "https://www.mielleorganics.com/products/rosemary-mint-oil", check: true },
   { id: "emijay", brand: "Emi Jay", name: "Big Effing Clip", price: 36, cat: "hair", art: "clip", photo: true, c: "#b3161d", vibes: ["glam", "street"], for: ["hair clips", "quick styles", "under 5 minutes", "medium", "long", "going out"], url: "https://emijay.com/products/big-effing-clip-hair-claw-in-cherry-kiss", check: true },
 ];
+
+// More quiz answers, and who suits them. Added to each "for" list above, after the ones already there. People (below) can be listed too.
+// Leave out anything you can't back up, such as what a product does for skin.
+const ALSO_FOR = {
+  "locs": "mielle", "braids or twists": "mielle", "extra long": "kitsch gisou kitsch-clip ouai emijay", "beachy waves": "kitsch ouai-wave", "scalp care": "mielle",
+  "dry and frizzy": "gisou ouai mielle", "tangled": "gisou ouai", "still soft": "kitsch ouai-wave", "oily at the roots": "kitsch-clip emijay",
+  "down": "gisou ouai ouai-wave kitsch mara", "ponytails": "ouai", "buns": "kitsch-clip emijay", "half up": "kitsch-clip emijay noa", "protective styles": "mielle zuri", "under a scarf or hat": "mielle",
+  "most days": "ouai-wave", "a few times a week": "gisou ouai", "once a week": "mielle zuri", "less than once a week": "mielle", "no heat": "kitsch ouai-wave zuri", "now and then": "gisou ouai", "heat most days": "ouai", "claw clips": "kitsch-clip emijay noa",
+  "everyday moisture": "bubble cerave byoma mara", "spots": "cosrx starface", "glowing skin": "glow-dew elf-halo boj mara", "vanilla": "phlur saltair", "fruity": "sdj touchland glow-dew", "honey": "gisou", "fresh and herbal": "mielle",
+  "mornings": "supergoop boj glow-dew mara", "bedtime": "laneige-mask sf-mask anua", "morning and night": "cerave bubble byoma", "when I remember": "sf-balm glossier-balm noa",
+  "light and watery": "byoma glow-dew", "rich and creamy": "sf-mask cerave", "milky": "byoma", "oils": "anua mielle ouai gisou", "face mists": "t28-sos",
+  "outside a little": "supergoop boj", "outside a lot": "supergoop boj goodr stanley theo", "body mist": "sdj phlur saltair rare-mist", "lip masks": "laneige-mask", "face masks": "sf-mask", "hand care": "touchland",
+  "bare skin": "supergoop glossier-balm", "a little coverage": "elf-halo mara", "more coverage": "tarte tirtir zuri", "primer": "elf-grip milk",
+  "balm": "sf-balm glossier-balm laneige-balm cocokind mara", "lip tint": "rhode-tint merit fwee milk-jelly colourpop", "shiny lips": "t28-jelly rhode-tint laneige-balm", "lip liner": "sacheu zuri",
+  "cream blush": "rhode-blush t28-blush patrick", "liquid blush": "rare-blush elf-blush zuri", "powder blush": "judydoll kosas patrick", "mascara": "judy-masc",
+  "2 minutes": "rhode-tint sf-balm glossier-balm rhode-blush mara", "10 minutes": "rare-blush elf-blush judy-masc glossier-paint noa", "as long as it takes": "tarte tirtir patrick sacheu milk zuri",
+  "fingers": "glossier-paint fwee rhode-blush t28-blush milk-jelly noa", "brushes": "judydoll kosas patrick zuri", "a sponge or puff": "tarte tirtir",
+  "tanks": "mara theo", "cardigans": "sunny-cardi", "sweatpants": "ed-sweats comfrt-pants skims-pant noa", "skirts": "alo-skirt",
+  "black": "quay pp-bag skims-pant sm-flat prada-symbole theo", "white": "uniqlo-tee alo-skirt samba mara", "browns": "sm-boot comfrt-pants lespecs", "reds": "emijay t28-sos tirtir", "purples": "madhappy cotopaxi sm-bag", "yellows": "starface",
+  "ballet flats": "sm-flat", "boots": "sm-boot", "a tote": "ed-tote", "a crossbody": "herschel", "a shoulder bag": "pp-bag sm-bag", "a belt bag": "cotopaxi", "a water bottle": "stanley",
+  "gold jewelry": "gorjana studs", "silver jewelry": "pv-studs", "love a logo": "parke-mock madhappy prada-symbole", "small logos only": "samba herschel", "no logos": "uniqlo-tee",
+  "comfort": "vs-pajama comfrt-hoodie comfrt-pants wf-hoodie pp-hoodie ed-sweats skims-pant noa", "looking put together": "pp-straight sm-flat gorjana prada-symbole sm-bag mara", "standing out": "sunny-cardi emijay lespecs goodr zuri", "wearing it on repeat": "samba uniqlo-tee herschel theo",
+  "hot most of the year": "uniqlo-tee alo-skirt supergoop boj goodr quay prada-symbole", "cold winters": "madhappy wf-hoodie pp-hoodie parke-mock comfrt-hoodie sunny-cardi sm-boot ed-sweats",
+};
 
 // Shown on For you before someone has finished the style forms.
 const FIRST_LOOK = ["rhode-tint", "comfrt-hoodie", "milk-jelly", "stanley", "kitsch", "laneige-mask", "ed-jeans", "sdj"];
@@ -191,6 +217,8 @@ const PEOPLE = [
   { id: "sam", kind: "friend", name: "Sam", bio: "Trying to own fewer, better things.", vibes: ["classic", "sporty"], cats: ["clothing", "skincare"], goals: ["refreshing my closet"], spend: 120, look: { skin: "#a87350", hair: "short", hc: "#2b211d", top: "#66718a", bg: "#f3dad7" } },
   { id: "amina", kind: "friend", name: "Amina", bio: "Here for blush and honest opinions.", vibes: ["glam", "clean"], cats: ["makeup", "skincare"], goals: ["first makeup kit"], spend: 50, look: { skin: "#d2a27c", hair: "scarf", hc: "#d9a7a0", top: "#d9a7a0", bg: "#ebe0d2" } },
 ];
+for (const [answer, ids] of Object.entries(ALSO_FOR)) for (const id of ids.split(" ")) [...PRODUCTS, ...PEOPLE].find((x) => x.id === id).for.push(answer);
+for (const p of PRODUCTS) if (p.price <= 20) p.for.push("small treats"); else if (p.price >= 100) p.for.push("saving up for one thing");
 
 const LOOKS = [
   { id: "l1", by: "mara", title: "Soft school day", items: ["uniqlo-tee", "elf-halo", "rhode-tint"] },
@@ -292,4 +320,14 @@ const KINDS = {
   shades: { name: "Sunglasses", cat: "clothing", art: "shades" },
 };
 
-globalThis.GLO = { PRODUCTS, PEOPLE, VIBES, CATS, GOALS, KINDS }; // the server reads this file too: see netlify/lib/shop.js
+// Designing a tote (design.js). The first tote is the original.
+const TOTE_PATTERNS = ["stripes", "plain", "checks", "dots", "hearts", "stars"];
+const TOTE_COLORS = [["#fbf9f5", "Shell"], ["#ebe0d2", "Sand"], ["#f3dad7", "Light pink"], ["#e8c3b6", "Blush"], ["#dc8f92", "Rose"], ["#fff0b8", "Butter"], ["#b9c8ad", "Sage"], ["#dfe5e8", "Mist"], ["#a9b9c8", "Denim"], ["#66718a", "Blue"]];
+const TOTE = { pattern: "stripes", body: "#fbf9f5", accent: "#f3dad7", handle: "#e8c3b6", letters: "" };
+// Keeps only choices from the lists above. The result goes into the page as it is, so nothing else may get through.
+function cleanTote(d) {
+  const color = (part) => (TOTE_COLORS.some(([c]) => c === d?.[part]) ? d[part] : TOTE[part]);
+  return { pattern: TOTE_PATTERNS.includes(d?.pattern) ? d.pattern : TOTE.pattern, body: color("body"), accent: color("accent"), handle: color("handle"), letters: typeof d?.letters === "string" ? d.letters.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3) : "" };
+}
+
+globalThis.GLO = { PRODUCTS, PEOPLE, VIBES, CATS, GOALS, KINDS, cleanTote }; // the server reads this file too: see netlify/lib/shop.js

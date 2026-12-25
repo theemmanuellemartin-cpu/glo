@@ -28,7 +28,7 @@ const ACCOUNT = (() => {
       ${field("nick", "Nickname", 'maxlength="20" autocomplete="off"', "Not your full name.")}
       ${field("mail", "Email", EMAIL)}
       ${field("pass", "Create a password", NEWPASS, `At least ${MIN_PASSWORD} characters. Don’t reuse one from another site.`)}
-      ${submit("Create account")}<p><a href="#welcome" data-act="privacy">What we save, and how to delete it</a></p>${btn("I already have an account", "entry", "login", "text")}`,
+      ${submit("Create account")}<p><a href="#privacy" target="_blank">What we save, and how to delete it</a></p>${btn("I already have an account", "entry", "login", "text")}`,
     login: () => `<h2>Log in</h2>
       ${field("mail", "Email", EMAIL, "If a parent approved your account, use their email.")}
       ${field("pass", "Password", 'type="password" autocomplete="current-password"')}
@@ -80,7 +80,7 @@ const ACCOUNT = (() => {
     return !bad;
   }
   async function enter(u) {
-    user = u; notice = ""; S.name = u.name || S.name; S.joined = true; MEMBER.clear(); GAME.clear(); STUDIO.clear(); BRANDS.clear(); DEALS.clear(); TALKS.clear(); QUIZ.clear(); SHADES.clear(); save();
+    user = u; notice = ""; S.name = u.name || S.name; S.joined = true; MEMBER.clear(); DESIGN.clear(); GAME.clear(); STUDIO.clear(); BRANDS.clear(); DEALS.clear(); TALKS.clear(); QUIZ.clear(); SHADES.clear(); save();
     await QUIZ.load(); // so we know whether the style forms are done
     location.hash = STUDIO.next(onward()); MEMBER.load();
   }
@@ -132,7 +132,7 @@ const ACCOUNT = (() => {
   async function logout(gone) {
     if (!gone) await Promise.all([MEMBER.flush(), GAME.flush(), QUIZ.flush()]);
     await Identity.logout().catch(() => {});
-    user = null; MEMBER.clear(); GAME.clear(); STUDIO.clear(); BRANDS.clear(); DEALS.clear(); TALKS.clear(); QUIZ.clear(); SHADES.clear(); S = fresh(); save(); MEMBER.load();
+    user = null; MEMBER.clear(); DESIGN.clear(); GAME.clear(); STUDIO.clear(); BRANDS.clear(); DEALS.clear(); TALKS.clear(); QUIZ.clear(); SHADES.clear(); S = fresh(); save(); MEMBER.load();
     if (route()[0] === "welcome") render(true); else location.hash = "welcome";
     toast("You’re logged out");
   }

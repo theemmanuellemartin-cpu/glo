@@ -56,7 +56,7 @@ const BRANDS = (() => {
       <div class="field"><label for="bname">Brand name</label><input id="bname" maxlength="40" autocomplete="organization" value="${esc(a.name)}"></div>
       <div class="field"><label for="bsite">Your website</label><input id="bsite" maxlength="300" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="yourbrand.com" value="${esc(a.site)}" aria-describedby="bsite-hint"><p class="hint" id="bsite-hint">Your brand’s own site, not a page on Etsy or Instagram.</p></div>
       <div class="field"><label for="babout">What do you sell, and who is it for?</label><textarea id="babout" rows="4" maxlength="600">${esc(a.about)}</textarea></div>
-      <p class="fine">An AI agent reads your website and searches the web for your brand, then writes a report for the glo team. It can let you in, but only a person can turn you down. <a href="#welcome" data-act="privacy">Privacy</a></p>
+      <p class="fine">An AI agent reads your website and searches the web for your brand, then writes a report for the glo team. It can let you in, but only a person can turn you down. <a href="#privacy" target="_blank">Privacy</a></p>
       <p class="error" id="brand-error" role="alert" hidden></p><div class="row"><button class="btn">Continue</button>${me.application ? btn("Cancel", "brandedit", "", "quiet") : ""}</div></form>`;
   }
   function prove() {

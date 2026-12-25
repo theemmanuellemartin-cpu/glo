@@ -14,6 +14,7 @@ export const members = pgTable("members", {
   checkedAt: when("checked_at"),
   practiceLevel: integer("practice_level").notNull().default(0), // only used until a Stripe key is added
   freeTry: jsonb("free_try"), // the products in this account's one free try-on
+  toteDesigns: jsonb("tote_designs").notNull().default({}), // { base: design, [tote id]: design }, checked by cleanTote in data.js
   createdAt: when("created_at").notNull().defaultNow(),
 });
 

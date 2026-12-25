@@ -4,7 +4,6 @@
 const STUDIO = (() => {
   const SITES = { youtube: ["YouTube", "channel description"], tiktok: ["TikTok", "bio"], instagram: ["Instagram", "bio"] };
   const NEXT_KEY = "glo-next", CHAT_SEEN = "glo-chat-seen", DAY = 864e5;
-  const HAIR_WORDS = { long: "Long", bob: "Bob", curly: "Curly", bun: "Bun", short: "Short", scarf: "Scarf" };
   let me = null, failed = false, busy = false, editing = false, timer, chatTimer; // me: what the server says about this person
   let P = null, look = null, dirty = false; // the page being edited, and the look that's open
   let asked = null, talk = null, note = "", typed = {}; // questions, chat, the unsent message and unsent answers
@@ -52,7 +51,7 @@ const STUDIO = (() => {
       <div class="field lo-sensitive"><label for="cname">Creator name</label><input id="cname" maxlength="40" autocomplete="off" value="${esc(a.name)}" aria-describedby="cname-hint"><p class="hint" id="cname-hint">The name people know you by. It’s public if you get in.</p></div>
       <fieldset class="lo-sensitive"><legend>Where you post</legend><p class="hint">Add at least one. Use the one with 10,000 followers or more.</p>${Object.entries(SITES).map(([id, [n]]) => `<div class="handle"><label for="h-${id}">${n}</label><input id="h-${id}" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@yourname" value="${had(id) ? `@${esc(had(id))}` : ""}"></div>`).join("")}</fieldset>
       <div class="field lo-sensitive"><label for="cabout">What do you make?</label><textarea id="cabout" rows="4" maxlength="600" aria-describedby="cabout-hint">${esc(a.about)}</textarea><p class="hint" id="cabout-hint">A few sentences about your posts and who watches them.</p></div>
-      <p class="fine">An AI agent looks up your public profiles and searches the web for you, then writes a report for the glo team. It can let you in, but only a person can turn you down. <a href="#welcome" data-act="privacy">Privacy</a></p>
+      <p class="fine">An AI agent looks up your public profiles and searches the web for you, then writes a report for the glo team. It can let you in, but only a person can turn you down. <a href="#privacy" target="_blank">Privacy</a></p>
       <p class="error" id="apply-error" role="alert" hidden></p><div class="row"><button class="btn">Continue</button>${me.application ? btn("Cancel", "studioedit", "", "quiet") : ""}</div></form>`;
   }
   const PROBLEM = { nocode: "we read it, but the code isn’t there yet", missing: "we couldn’t find this account", login: "we can’t read this one", private: "this account is private", unreadable: "the page didn’t load" };
@@ -115,8 +114,8 @@ const STUDIO = (() => {
         <fieldset><legend>You’re good for</legend>${chips("goals", GOALS, p.goals)}</fieldset>
         <details><summary>Help us match you with the right people</summary><p class="hint">Pick what your looks suit. These are the answers people give in their style quiz.</p>${QUIZ.groups.map((g) => `<fieldset><legend>${g.name}</legend>${chips("suits", [...new Set(g.ask.filter((q) => q.id !== "vibes").flatMap((q) => q.options))].filter((o) => !["not sure", "no idea yet"].includes(o)), p.suits)}</fieldset>`).join("")}</details>
         <details><summary>Change your drawing</summary>
-          <fieldset><legend>Hair or scarf</legend><div class="chips">${HAIRS.map((h) => `<label><input type="radio" name="hair" value="${h}" ${p.look.hair === h ? "checked" : ""}><span>${HAIR_WORDS[h]}</span></label>`).join("")}</div></fieldset>
-          <fieldset><legend>Hair or scarf color</legend>${colors("hc", HCS)}</fieldset><fieldset><legend>Skin tone</legend>${colors("skin", SKINS)}</fieldset><fieldset><legend>Top</legend>${colors("top", TOPS)}</fieldset><fieldset><legend>Card color</legend>${colors("bg", BGS)}</fieldset></details>
+          <fieldset><legend>Hair or head covering</legend>${hairPicks(p.look)}</fieldset>
+          <fieldset><legend>Hair or covering color</legend>${colors("hc", HCS)}</fieldset><fieldset><legend>Skin tone</legend>${colors("skin", FACES)}</fieldset><fieldset><legend>Top</legend>${colors("top", TOPS)}</fieldset><fieldset><legend>Card color</legend>${colors("bg", BGS)}</fieldset></details>
       </form></div></div>
       <div class="gamebar"><div><label class="check"><input id="plive" type="checkbox" ${P.live ? "checked" : ""}><span>Show my page to everyone</span></label><p class="fine" id="savestate" role="status">${dirty ? "Not saved yet" : me.live ? `<a href="#profile/${me.id}">See your page</a>` : "Hidden for now"}</p></div>${btn("Save", "savepage")}</div>`;
   }
@@ -192,7 +191,7 @@ const STUDIO = (() => {
     if (t.closest("#pageform")) {
       const d = new FormData($("#pageform")); if (t.name === "vibes" && d.getAll("vibes").length > 3) { t.checked = false; return toast("Pick up to 3"); } if (t.name === "suits" && d.getAll("suits").length > 20) { t.checked = false; return toast("Pick up to 20"); }
       Object.assign(P.page, { bio: d.get("bio"), vibes: d.getAll("vibes"), cats: d.getAll("cats"), goals: d.getAll("goals"), suits: d.getAll("suits") }); for (const k of ["hair", "hc", "skin", "top", "bg"]) P.page.look[k] = d.get(k) ?? P.page.look[k];
-      $("#pagecard").innerHTML = card(); changed();
+      $("#pagecard").innerHTML = card(); if (["hc", "skin", "top"].includes(t.name)) redrawHair(P.page.look); changed();
     }
   });
   document.addEventListener("keydown", (e) => { if (e.target.id === "say" && e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(hover: hover)").matches) { e.preventDefault(); $("#sayform").requestSubmit(); } });

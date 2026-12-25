@@ -5,7 +5,7 @@
 // Accounts are real: see accounts.js. So are memberships, and the totes and questions that come with them: see member.js.
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const money = (n) => "$" + (Number.isInteger(n) ? n : n.toFixed(2));
+const money = (n) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const prod = (id) => PRODUCTS.find((p) => p.id === id) || BRANDS.missing(id); // brands' own products load a moment later
 const person = (id) => PEOPLE.find((p) => p.id === id);
@@ -78,7 +78,7 @@ function generate() {
 function ranked() {
   if (!S.matched) return PRODUCTS;
   const left = S.budget - sum(S.basket), said = QUIZ.answers();
-  const score = (p) => p.vibes.filter((v) => S.vibes.includes(v)).length * 2 + (S.cats.includes(p.cat) ? 3 : 0) + (p.for || []).filter((x) => said.includes(x)).length * 2 + (p.price <= left ? 2 : -3);
+  const score = (p) => p.vibes.filter((v) => S.vibes.includes(v)).length * 2 + (S.cats.includes(p.cat) ? 3 : 0) + (p.for || []).filter((x) => said.includes(x)).length * 2 + (p.price <= left ? 2 : -12);
   return [...PRODUCTS].sort((a, b) => score(b) - score(a));
 }
 const personalize = () => ranked().filter((p) => !S.basket.includes(p.id));
@@ -137,16 +137,25 @@ function toast(t) {
   clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2600);
 }
 // extra: shells hanging on the front (see game.js)
-function toteView(ids, tappable, extra = "") {
+// design: how someone made their tote look (see design.js)
+function toteView(ids, tappable, extra = "", design = TOTE) {
   const n = Math.min(ids.length, 9);
   return `<div class="tote">${TOTE_BACK}${ids.slice(0, 9).map((id, i) => {
     const back = n > 5 && i % 2 === 1, x = n === 1 ? 50 : 20 + (60 * i) / (n - 1);
     const st = `left:${x}%;bottom:${back ? 58 : 46}%;--r:${Math.round((x - 50) * 0.5)}deg;z-index:${back ? 1 : 2}`;
     return tappable ? `<button type="button" class="peek" style="${st}" data-act="peek" data-arg="${id}" aria-label="${prod(id).brand} ${prod(id).name}, ${money(prod(id).price)}">${art(prod(id))}</button>` : `<span class="peek" style="${st}">${art(GAME.piece(id))}</span>`;
-  }).join("")}${TOTE_FRONT}${extra}</div>`;
+  }).join("")}${toteFront(design)}${extra}</div>`;
 }
 
 /* ---------- Pages ---------- */
+// On the first page: a phone open on one product, with others coming out of it. [product, left %, top %, width %, turn, in front of the phone?]
+const POPPING = [["parke-mock", 0, 9, 35, -12, 0], ["sf-mask", 27, -3, 22, -9, 0], ["gisou", 51, -4, 24, 10, 0], ["vs-pajama", 60, 0, 50, 10, 0], ["sf-balm", 13, 36, 24, -16, 1], ["rhode-blush", 66, 37, 28, 11, 1], ["ed-tote", 1, 61, 33, -8, 1], ["rhode-tint", 61, 58, 24, 17, 1], ["samba", 60, 77, 38, -7, 1], ["prada-symbole", 21, 76, 30, -10, 1]];
+function phone() {
+  const p = prod("madhappy");
+  return `<div class="popphone" role="img" aria-label="glo on a phone, with clothes, makeup, skincare and shoes from different brands coming out of it">${POPPING.map(([id, x, y, w, r, front]) => `<span class="pop ${front ? "front" : ""}" style="left:${x}%;top:${y}%;width:${w}%;--r:${r}deg">${art(prod(id))}</span>`).join("")}
+    <div class="handset"><div class="screen">${LOGO()}<div class="shot">${art(p)}</div><p>${p.brand}</p><b>${p.name}</b><i>Add to basket</i></div></div></div>`;
+}
+
 const V = {};
 
 // The questions on the first page, under "About glo". Each one is a question and its answer.
@@ -163,6 +172,14 @@ const FAQ = [
   ["How do I cancel a membership?", `Log in and open <a href="#membership">Memberships</a>. You can cancel there at any time.`],
 ];
 
+// The moving strip under the first screen. It holds four copies so it never runs out; only the first can be reached by keyboard or read aloud.
+const BELT = [["creators", "Creators who match your style"], ["tryon", "Try it on before you buy"], ["shop", "Hair, skincare, makeup and clothes"], ["play", "Play the Tote Challenge"], ["friends", "Vote on looks with friends"], ["me", "Make your profile yours"]];
+const SPARK = '<svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c1.400 7 4 9.600 11 11-7 1.400-9.600 4-11 11-1.400-7-4-9.600-11-11 7-1.400 9.600-4 11-11z"/></svg>';
+let beltStopped = false;
+function belt() {
+  const copy = (n) => `<ul ${n ? 'aria-hidden="true"' : ""}>${BELT.map(([id, l]) => `<li><a href="#${id}" ${n ? 'tabindex="-1"' : ""}>${icon(id)}${l}</a>${SPARK}</li>`).join("")}</ul>`;
+  return `<section class="belt ${beltStopped ? "stopped" : ""}" aria-label="What you can do on glo"><div class="reel">${[0, 1, 2, 3].map(copy).join("")}</div><button class="beltstop" data-act="belt" aria-pressed="${beltStopped}" aria-label="Stop the moving strip"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14M16 5v14"/><path class="play" d="M8 5l11 7-11 7z"/></svg></button></section>`;
+}
 V.welcome = () => `
 <section class="welcome">
   <div class="intro">
@@ -170,12 +187,8 @@ V.welcome = () => `
     <p class="lead">Creator style that fits you, your budget and your friends’ opinions.</p>
     <div class="entry" id="entry">${ACCOUNT.start()}</div>
   </div>
-  <aside class="options" aria-label="Start with">
-    <a href="#friends"><span class="faces">${["ivy", "sam", "amina"].map((x) => avatar(person(x).look)).join("")}</span><b>Add friends</b><span>Vote on each other’s looks</span></a>
-    <a href="#creators"><span class="faces">${["mara", "theo", "zuri"].map((x) => avatar(person(x).look)).join("")}</span><b>Look at creators</b><span>Find someone with your style</span></a>
-    <a href="#me"><span class="faces">${["sun", "shell", "heart"].map((b, i) => avatar({ badge: b, bg: ["#ebe0d2", "#f3dad7", "#fbf9f5"][i] })).join("")}</span><b>Customize your profile</b><span>Pick your colors, icon and vibe</span></a>
-  </aside>
 </section>
+${belt()}
 <section class="band pinkband"><div class="split">
   <div class="tote-wrap">${toteView(["rhode-tint", "cerave", "uniqlo-tee", "kitsch", "ed-jeans", "elf-blush"], false)}</div>
   <div><h2>You want the trend. You don’t want the search.</h2>
@@ -184,29 +197,34 @@ V.welcome = () => `
     <div><dt>Trendy, but not you</dt><dd>A few questions match you with a creator who dresses the way you’d like to.</dd></div>
     <div><dt>Hard to find</dt><dd>Hair, skincare, makeup and clothes sit in one basket, with links to the stores.</dd></div>
   </dl></div></div></section>
-<section class="band"><h2>Three ways glo thinks for you</h2>
-  <div class="three">
-    <div><h3>Analysis</h3><p>Compares your goal, budget and taste with each creator, and tells you why they fit.</p></div>
-    <div><h3>Generation</h3><p>Turns what’s in your basket into different ways to wear it.</p></div>
-    <div><h3>Personalization</h3><p>Moves the picks that suit you, and that you can afford, to the top.</p></div>
-  </div><p class="fine">This demo uses simple rules for all three, not an AI model.</p></section>
+<section class="band"><div class="split">
+  ${phone()}
+  <div><h2>Three ways glo thinks for you</h2>
+  <ul class="starred">
+    <li>${SPARK}<div><h3>Analysis</h3><p>Compares your goal, budget and taste with each creator, and tells you why they fit.</p></div></li>
+    <li>${SPARK}<div><h3>Generation</h3><p>Turns what’s in your basket into different ways to wear it.</p></div></li>
+    <li>${SPARK}<div><h3>Personalization</h3><p>Moves the picks that suit you, and that you can afford, to the top.</p></div></li>
+  </ul><p class="fine">This demo uses simple rules for all three, not an AI model.</p></div></div></section>
 <section class="band shellband"><h2>Who glo is for</h2>
   <div class="three">
     <div><h3>Teens who love a creator’s style</h3><p>Get the feeling of the look, made to work for you.</p></div>
     <div><h3>Creators</h3><p>Share your outfits in one place. Once you’re in, you can apply for brand deals and message brands.</p><p><a href="#studio">Apply to be a creator</a></p><p><a href="#brands">I have a brand</a></p></div>
     <div><h3>Anyone on a budget</h3><p>Set your number first. If a pick goes over, glo looks for a cheaper swap.</p></div>
-  </div></section>
-<section class="band" id="about"><div class="split top">
-  <div><h2>About glo</h2><p>glo is a style app for teens, and this is an early demo. People marked “Example” are made up. The products are real, and you buy them from their stores, not from glo. Products marked “Added by the brand” come from brands that joined glo. No other brand has approved it. The product photos belong to their brands. If glo earns a cut when you use a link, it says so. Prices were checked in December 2026 and may have changed.</p>
-    <section class="faq" id="faq" aria-labelledby="faqhead"><h2 id="faqhead">FAQ</h2>${FAQ.map(([q, a]) => `<details><summary>${q}${icon("plus")}</summary><p>${a}</p></details>`).join("")}</section></div>
-  <div id="privacy"><h2>Privacy</h2><p><b>If you make an account,</b> we save your email, nickname, age group and a password we can’t read, so you can log in. We also save your answers to the style forms, so you only fill them in once. Netlify, which runs our site, stores all of this for us. We don’t save your date of birth. You stay logged in on this device until you log out. We also save which products you picked for your free try-on, and this browser remembers them too.</p><p><b>If you join a membership,</b> we save your level, your totes and any questions you send to creators. The creator you ask can read your question, but not who sent it. The glo team can read it too. If you use Find your shades, we save your skin tone, your undertone answers and how you like your makeup with your style answers. Only you can see them. If you use a selfie there, it’s read on your device and never sent or saved. Payments go through a company called Stripe, which gets your email and the card details. We never see the card.</p><p><b>If you play the Tote Challenge</b> with an account, we save your looks, votes, stamps, shells and the clothes you listed. Only you can see them. Without an account they stay in this browser tab.</p><p><b>If you apply to be a creator,</b> we save your name, your usernames, what you wrote and what we find. Our AI agent, which runs on a model from a company called Anthropic, reads your public profiles and searches the web for you. The glo team sees its report. If you get in, your name, page, looks and one verified profile are public. The glo team can read the creators’ chat.</p><p><b>If you apply as a brand,</b> we save your brand’s name, website, what you wrote, your products and your deals. The AI agent reads your website, checks each product and searches the web for your brand. Shoppers see your products, and approved creators see your brand and deals.</p><p><b>If a brand and a creator message each other,</b> we save the messages. Only the two of them and the glo team can read them. When a creator applies for a deal, the brand sees their name, verified profile and note. If the brand says yes, their looks with its products are marked “Paid or gifted”, and ambassadors get a label on their page.</p><p><b>If you’re under 13,</b> we ask for a parent or guardian’s email instead of yours, and the account only works once they approve it.</p><p><b>To delete your account,</b> log in, open Me and choose “Delete my account”. That also ends any membership and deletes your style and shade answers, totes, questions, game progress, creator or brand page, deals and messages. A parent can do this too, with their email.</p><p>Without Level 2, your basket stays in this browser tab until you close it. So do your profile’s colors and icon, and without an account, your style answers. If you use your own photo or camera to try things on, glo finds your face and body on your device to place them. glo never sends or saves your photos or those positions. </p><p><b>If you leave your email or feedback at checkout,</b> the glo team gets what you send. You can leave feedback without your email. Netlify stores it for us, along with basic details like your IP address. We don’t send your basket with it.</p><p><b>To see how people use glo,</b> a service called Lucky Orange records visits: the pages you open, what you tap or click (including your answers in the forms), how you scroll, and details like your device and rough location. It isn’t meant to record what you type or your try-on photo, and we hide names and emails from it.</p>${recording()}<p><b>If you send us feedback,</b> a service called Usersnap gets what you write, any screenshot or recording you add, and basic details like your device and rough location. A screenshot can show your photo if it’s on the screen, so check it before you send.</p><p><b>If you buy something,</b> you do it on the store’s website, which has its own rules. glo doesn’t see your card, address or order. Links marked “glo earns a cut” go through a company that counts sales for the store. It can see that you came from glo and may use cookies, but we don’t send it your name or email. glo doesn’t show any other ads.</p>${btn("Clear my demo", "reset", "", "small quiet")}</div>
-</div></section>`;
+  </div></section>`;
+
+// Pages of their own, linked from the footer. They have no side menu, and stay open while someone still has forms to fill in.
+const INFO = ["about", "faq", "privacy"];
+V.about = () => `<article class="info"><h1>About glo</h1><p>glo is a style app for teens, and this is an early demo. People marked “Example” are made up. The products are real, and you buy them from their stores, not from glo. Products marked “Added by the brand” come from brands that joined glo. No other brand has approved it. The product photos belong to their brands. If glo earns a cut when you use a link, it says so. Prices were checked in December 2026 and may have changed.</p></article>`;
+V.faq = () => `<article class="info faq"><h1>FAQ</h1>${FAQ.map(([q, a]) => `<details><summary>${q}${icon("plus")}</summary><p>${a}</p></details>`).join("")}</article>`;
+V.privacy = () => `<article class="info"><h1>Privacy</h1><p><b>If you make an account,</b> we save your email, nickname, age group and a password we can’t read, so you can log in. We also save your answers to the style forms, so you only fill them in once. Netlify, which runs our site, stores all of this for us. We don’t save your date of birth. You stay logged in on this device until you log out. We also save which products you picked for your free try-on, and this browser remembers them too.</p><p><b>If you join a membership,</b> we save your level, your totes, how you designed them and any questions you send to creators. The creator you ask can read your question, but not who sent it. The glo team can read it too. If you use Find your shades, we save your skin tone, your undertone answers and how you like your makeup with your style answers. Only you can see them. If you use a selfie there, it’s read on your device and never sent or saved. Payments go through a company called Stripe, which gets your email and the card details. We never see the card.</p><p><b>If you play the Tote Challenge</b> with an account, we save your looks, votes, stamps, shells and the clothes you listed. Only you can see them. Without an account they stay in this browser tab.</p><p><b>If you apply to be a creator,</b> we save your name, your usernames, what you wrote and what we find. Our AI agent, which runs on a model from a company called Anthropic, reads your public profiles and searches the web for you. The glo team sees its report. If you get in, your name, page, looks and one verified profile are public. The glo team can read the creators’ chat.</p><p><b>If you apply as a brand,</b> we save your brand’s name, website, what you wrote, your products and your deals. The AI agent reads your website, checks each product and searches the web for your brand. Shoppers see your products, and approved creators see your brand and deals.</p><p><b>If a brand and a creator message each other,</b> we save the messages. Only the two of them and the glo team can read them. When a creator applies for a deal, the brand sees their name, verified profile and note. If the brand says yes, their looks with its products are marked “Paid or gifted”, and ambassadors get a label on their page.</p><p><b>If you’re under 13,</b> we ask for a parent or guardian’s email instead of yours, and the account only works once they approve it.</p><p><b>To delete your account,</b> log in, open Me and choose “Delete my account”. That also ends any membership and deletes your style and shade answers, totes, questions, game progress, creator or brand page, deals and messages. A parent can do this too, with their email.</p><p>Without Level 2, your basket stays in this browser tab until you close it. So do your profile’s colors and icon, and without an account, your style answers. If you use your own photo or camera to try things on, glo finds your face and body on your device to place them. glo never sends or saves your photos or those positions. </p><p><b>If you leave your email or feedback at checkout,</b> the glo team gets what you send. You can leave feedback without your email. Netlify stores it for us, along with basic details like your IP address. We don’t send your basket with it.</p><p><b>To see how people use glo,</b> a service called Lucky Orange records visits: the pages you open, what you tap or click (including your answers in the forms), how you scroll, and details like your device and rough location. It isn’t meant to record what you type or your try-on photo, and we hide names and emails from it.</p>${recording()}<p><b>If you send us feedback,</b> a service called Usersnap gets what you write, any screenshot or recording you add, and basic details like your device and rough location. A screenshot can show your photo if it’s on the screen, so check it before you send.</p><p><b>If you buy something,</b> you do it on the store’s website, which has its own rules. glo doesn’t see your card, address or order. Links marked “glo earns a cut” go through a company that counts sales for the store. It can see that you came from glo and may use cookies, but we don’t send it your name or email. glo doesn’t show any other ads.</p>${btn("Clear my demo", "reset", "", "small quiet")}</article>`;
+const FOOT = [["Explore", [["shop", "Shop"], ["creators", "Creators"], ["tryon", "Try on"], ["play", "Tote Challenge"]]], ["Join in", [["membership", "Memberships"], ["studio", "Apply to be a creator"], ["brands", "Bring your brand"]]], ["Good to know", [["about", "About glo"], ["faq", "FAQ"], ["privacy", "Privacy"]]]];
+const footer = () => `<div class="foottop"><div class="footmark">${LOGO()}<p>Creator style that fits you.</p></div><nav class="footcols" aria-label="Footer">${FOOT.map(([t, links]) => `<div><h2>${t}</h2><ul>${links.map(([id, l]) => `<li><a href="#${id}">${l}</a></li>`).join("")}</ul></div>`).join("")}</nav></div><p class="footend">© 2026 glo. This is an early demo.</p>`;
 
 V.home = () => {
   const m = matches()[0], q = POLLS.find((p) => !S.votes[p.id]);
   return `<h1 class="lo-sensitive">${S.name ? `Hi, ${esc(S.name)}` : "For you"}</h1>
   ${S.matched ? `<section class="hero-match"><div>${avatar({ ...m.c.look, bg: "#fbf9f5" }, "big")}</div><div><h2>${m.c.name} is your closest match</h2><ul class="why">${m.why.map((w) => `<li>${w}</li>`).join("")}</ul><div class="row"><a class="btn" href="#profile/${m.c.id}">See their looks</a><a class="btn quiet" href="#match">Change answers</a></div></div></section>`
-  : `<section class="hero-match"><div class="faces large">${["mara", "theo", "zuri", "noa"].map((x) => avatar(person(x).look)).join("")}</div><div><h2>Who’s your style match?</h2><p>Fill in four short forms, light the bulb and we’ll find a creator who fits.</p><a class="btn" href="#match">Find my match</a></div></section>`}
+  : `<section class="hero-match"><div class="faces large">${["mara", "theo", "zuri", "noa"].map((x) => avatar(person(x).look)).join("")}</div><div><h2>Who’s your style match?</h2><p>Fill in four forms, light the bulb and we’ll find a creator who fits.</p><a class="btn" href="#match">Find my match</a></div></section>`}
   ${GAME.teaser()}${SHADES.teaser()}
   <section><div class="head"><h2>${S.matched ? "Picked for you" : "Start with these"}</h2><p>Budget ${money(S.budget)}. <a href="#match">Change</a></p></div>
   <div class="products">${forYou().map(productCard).join("")}</div>
@@ -219,7 +237,7 @@ V.match = () => QUIZ.page();
 V.shop = (a) => SHOP.page(a);
 
 V.creators = () => `<h1>Creators</h1><p class="lead">Full looks with prices, sorted by how well they fit you.</p>
-  ${S.matched ? "" : `<p class="banner">Fill in four short forms to see who fits best. <a href="#match">Find my match</a></p>`}
+  ${S.matched ? "" : `<p class="banner">Fill in four forms to see who fits best. <a href="#match">Find my match</a></p>`}
   <div class="people">${matches().map(({ c, why }) => personCard(c, S.matched ? `<span class="fit">${why.length ? why.join(". ") + "." : "A different style from yours, if you want a change."}</span>` : `<span class="fit">${c.vibes.map(cap).join(", ")}</span>`)).join("")}</div>
   <p class="fine">Anyone marked “Example creator” is made up, not a real person.</p>${STUDIO.invite()}`;
 
@@ -239,11 +257,11 @@ V.profile = (id) => {
 V.basket = () => {
   const b = S.basket, total = sum(b), over = Math.round((total - S.budget) * 100) / 100;
   const title = `<h1>${MEMBER.level > 1 ? "Your totes" : "Your basket"}</h1>${MEMBER.toteTabs()}`;
-  if (!b.length) return `${title}<section class="empty">${toteView([], false, GAME.charms())}<h2>Nothing in here yet</h2><p>Add a whole look or one small thing.</p><a class="btn" href="#shop">Shop everything</a></section>`;
+  if (!b.length) return `${title}<section class="empty">${toteView([], false, GAME.charms(), DESIGN.now())}<h2>Nothing in here yet</h2><p>Add a whole look or one small thing.</p><a class="btn" href="#shop">Shop everything</a></section>${DESIGN.panel()}`;
   const ways = generate(), swap = over > 0 ? b.map((id) => [id, swapFor(id)]).filter(([, s]) => s).sort((x, y) => (prod(y[0]).price - y[1].price) - (prod(x[0]).price - x[1].price))[0] : null;
   return `${title}<div class="basket"><section>
     <div class="toggle" role="group" aria-label="Basket view">${["tote", "list"].map((v) => `<button type="button" data-act="bview" data-arg="${v}" aria-pressed="${S.bview === v}">${v === "tote" ? "In the tote" : "As a list"}</button>`).join("")}</div>
-    ${S.bview === "tote" ? `${toteView(b, true, GAME.charms())}<div id="peeked" class="peeked"><p>${b.length > 9 ? `Showing 9 of ${b.length} items. See the rest in the list.` : "Tap something in the tote to see it."}</p></div>`
+    ${S.bview === "tote" ? `${toteView(b, true, GAME.charms(), DESIGN.now())}${DESIGN.panel()}<div id="peeked" class="peeked"><p>${b.length > 9 ? `Showing 9 of ${b.length} items. See the rest in the list.` : "Tap something in the tote to see it."}</p></div>`
     : `<ul class="list">${b.map((id) => { const p = prod(id); return `<li><div class="tile">${art(p)}</div><div><p class="brand">${p.brand}</p><h3>${p.name}</h3><p>${money(p.price)}</p>${SHADES.line(p)}</div>${btn("Remove", "remove", id, "text").replace("<button", `<button aria-label="Remove ${p.brand} ${p.name}"`)}</li>`; }).join("")}</ul>`}
     </section>
     <section class="sumup"><p class="total"><span>${b.length} ${b.length === 1 ? "item" : "items"}</span><b>${money(total)}</b></p>
@@ -263,10 +281,16 @@ V.friends = () => `<h1>Friends</h1>
   ${S.basket.length ? "" : `<p class="banner">Want votes on your own look? Fill your basket, then choose “Ask friends”.</p>`}
   <p class="fine">The friends and their votes are examples. Voting with real friends isn’t built yet.</p></section>`;
 
-const SKINS = ["#f0d3bd", "#e9c7ab", "#d2a27c", "#a87350", "#8f5f43", "#5e3d2c"], HAIRS = ["long", "bob", "curly", "bun", "short", "scarf"],
-  HCS = ["#2b211d", "#6b4a36", "#a8673f", "#d9b27c", "#d9a7a0", "#66718a"], BGS = ["#f3dad7", "#ebe0d2", "#e8c3b6", "#dfe5e8", "#fbf9f5"], TOPS = ["#e8c3b6", "#fbf9f5", "#a9b9c8", "#66718a", "#dc8f92"];
-const NAMES = { "#f0d3bd": "Fair", "#e9c7ab": "Light", "#d2a27c": "Medium", "#a87350": "Tan", "#8f5f43": "Brown", "#5e3d2c": "Deep", "#2b211d": "Black", "#6b4a36": "Brown", "#a8673f": "Auburn", "#d9b27c": "Blonde", "#d9a7a0": "Pink", "#66718a": "Blue", "#f3dad7": "Light pink", "#ebe0d2": "Sand", "#e8c3b6": "Blush", "#dfe5e8": "Mist", "#fbf9f5": "Shell", "#a9b9c8": "Denim", "#dc8f92": "Rose" };
+const SKINS = ["#f0d3bd", "#e9c7ab", "#d2a27c", "#a87350", "#8f5f43", "#5e3d2c"], HAIRS = Object.keys(HAIRDOS),
+  // SKINS are the six that shades are matched to (data.js), in order. FACES are all the ones for drawing yourself.
+  FACES = ["#f8e3d6", "#f0d3bd", "#e9c7ab", "#e0b58d", "#d2a27c", "#c68f62", "#b98f63", "#a87350", "#9a6238", "#8f5f43", "#7a4a2e", "#5e3d2c", "#4a2d20", "#3a241b"],
+  HCS = ["#171311", "#2b211d", "#40302a", "#6b4a36", "#8f6644", "#a8673f", "#b5512f", "#7d2f2b", "#d9b27c", "#ecdcb4", "#a9a49c", "#d9a7a0", "#8e6fa6", "#66718a", "#4f7a6a"], BGS = ["#f3dad7", "#ebe0d2", "#e8c3b6", "#dfe5e8", "#fbf9f5"], TOPS = ["#e8c3b6", "#fbf9f5", "#a9b9c8", "#66718a", "#dc8f92"];
+const NAMES = { "#f8e3d6": "Porcelain", "#e0b58d": "Golden", "#c68f62": "Honey", "#b98f63": "Olive", "#9a6238": "Caramel", "#7a4a2e": "Chestnut", "#4a2d20": "Espresso", "#3a241b": "Ebony", "#171311": "Jet black", "#40302a": "Dark brown", "#8f6644": "Light brown", "#b5512f": "Copper", "#7d2f2b": "Burgundy", "#ecdcb4": "Platinum", "#a9a49c": "Gray", "#8e6fa6": "Purple", "#4f7a6a": "Green", "#f0d3bd": "Fair", "#e9c7ab": "Light", "#d2a27c": "Medium", "#a87350": "Tan", "#8f5f43": "Brown", "#5e3d2c": "Deep", "#2b211d": "Black", "#6b4a36": "Brown", "#a8673f": "Auburn", "#d9b27c": "Blonde", "#d9a7a0": "Pink", "#66718a": "Blue", "#f3dad7": "Light pink", "#ebe0d2": "Sand", "#e8c3b6": "Blush", "#dfe5e8": "Mist", "#fbf9f5": "Shell", "#a9b9c8": "Denim", "#dc8f92": "Rose" };
 const swatches = (key, list) => `<div class="swatches">${list.map((x) => `<label><input type="radio" name="${key}" value="${x}" ${S.look[key] === x ? "checked" : ""}><span style="background:${x}"></span><span class="sr">${NAMES[x]}</span></label>`).join("")}</div>`;
+// Each hair choice is drawn on the person's own face, and redrawn when they change a color.
+const hairFace = (look, h) => avatar({ ...look, hair: h, badge: "", bg: "#fbf9f5" });
+const hairPicks = (look) => `<div class="iconpick hairpick">${HAIRS.map((h) => `<label><input type="radio" name="hair" value="${h}" ${look.hair === h ? "checked" : ""}>${hairFace(look, h)}<span>${HAIRDOS[h][0]}</span></label>`).join("")}</div>`;
+const redrawHair = (look) => document.querySelectorAll(".hairpick label").forEach((l) => { $("svg", l).outerHTML = hairFace(look, $("input", l).value); });
 const meCard = () => `<div class="cover" style="background:${S.look.bg}">${avatar({ ...S.look, bg: S.look.bg === "#fbf9f5" ? "#f3dad7" : "#fbf9f5" }, "big")}<div><h2 class="lo-sensitive">${esc(S.name || "Your name")}</h2><p class="lo-sensitive">${esc(S.bio || "A line about your style.")}</p><p class="words">${[...S.vibes, ...S.cats].map((v) => `<span>${cap(v)}</span>`).join("")}</p><p>After ${S.goal}, up to ${money(S.budget)}</p>${S.game.worn.length ? `<p class="wornshells"><span class="sr">Shells from the Tote Challenge</span>${GAME.worn()}</p>` : ""}</div></div>`;
 V.me = () => `<h1>Your style profile</h1><div class="me"><div id="mecard" class="stick">${meCard()}</div>
 <form id="meform" class="form">
@@ -274,9 +298,9 @@ V.me = () => `<h1>Your style profile</h1><div class="me"><div id="mecard" class=
   <div class="field lo-sensitive"><label for="mbio">Your style in one line</label><input id="mbio" name="bio" maxlength="80" autocomplete="off" value="${esc(S.bio)}"></div>
   <fieldset><legend>Icon</legend><div class="iconpick">${["", ...Object.keys(BADGES)].map((b) => `<label><input type="radio" name="badge" value="${b}" ${S.look.badge === b ? "checked" : ""}>${b ? avatar({ badge: b, bg: "#fbf9f5" }) : `<span id="facepick">${avatar({ ...S.look, badge: "", bg: "#fbf9f5" })}</span>`}<span>${b ? cap(b) : "Me"}</span></label>`).join("")}</div></fieldset>
   <fieldset><legend>Card color</legend>${swatches("bg", BGS)}</fieldset>
-  <fieldset><legend>Hair or scarf</legend>${chips("hair", HAIRS, [S.look.hair], false)}</fieldset>
-  <fieldset><legend>Hair or scarf color</legend>${swatches("hc", HCS)}</fieldset>
-  <fieldset><legend>Skin tone</legend>${swatches("skin", SKINS)}</fieldset>
+  <fieldset><legend>Hair or head covering</legend>${hairPicks(S.look)}</fieldset>
+  <fieldset><legend>Hair or covering color</legend>${swatches("hc", HCS)}</fieldset>
+  <fieldset><legend>Skin tone</legend>${swatches("skin", FACES)}</fieldset>
   <fieldset><legend>Top</legend>${swatches("top", TOPS)}</fieldset>
   <fieldset><legend>Your vibe</legend>${chips("vibes", VIBES, S.vibes)}</fieldset>
   <fieldset><legend>You’re into</legend>${chips("cats", CATS, S.cats)}</fieldset>
@@ -293,7 +317,7 @@ V.checkout = () => {
     ${tooYoung() ? "" : `<div><label for="email">Email, if you’re interested</label><input id="email" name="email" maxlength="254" class="lo-sensitive" type="email" inputmode="email" autocomplete="email" aria-describedby="email-hint email-error"><p class="hint" id="email-hint">You can skip this and only leave feedback.</p><p class="error" id="email-error" hidden></p></div>
     <div id="agerow" hidden><label class="check"><input id="age" type="checkbox" aria-describedby="age-error"><span>I’m 13 or older</span></label><p class="error" id="age-error" hidden></p></div>`}
     <div><label for="feedback">Feedback</label><textarea id="feedback" name="feedback" class="lo-sensitive" rows="4" maxlength="1000" aria-describedby="feedback-hint feedback-error"></textarea><p class="hint" id="feedback-hint">What do you like? What should change? Leave out names, addresses and phone numbers.</p><p class="error" id="feedback-error" hidden></p></div>
-    <p class="error" id="signup-error" role="alert" hidden></p><button class="btn wide">Send</button><p id="demo-note">This goes to the glo team. It doesn’t order anything. <a href="#welcome" data-act="privacy">Privacy</a></p></form>
+    <p class="error" id="signup-error" role="alert" hidden></p><button class="btn wide">Send</button><p id="demo-note">This goes to the glo team. It doesn’t order anything. <a href="#privacy" target="_blank">Privacy</a></p></form>
   <div id="done" tabindex="-1" hidden><h2>Thank you</h2><p id="donetext"></p><a class="btn quiet" href="#home">Keep looking</a></div></section></div>`;
 };
 
@@ -318,7 +342,7 @@ const counted = (n, what) => (n ? `<i>${n}<span class="sr"> ${what}</span></i>` 
 function drawNav() {
   const [v, a] = route(), active = { profile: person(a)?.kind === "friend" ? "friends" : "creators", match: "home", checkout: "basket" }[v] || v;
   if ($("#baricons")) $("#baricons").innerHTML = topIcons(active);
-  const side = { studio: STUDIO, brands: BRANDS }[v]; const bare = (!!side && !side.approved()) || QUIZ.alone(v); $("#nav").hidden = v === "welcome" || bare;
+  const side = { studio: STUDIO, brands: BRANDS }[v]; const bare = (!!side && !side.approved()) || QUIZ.alone(v) || INFO.includes(v); $("#nav").hidden = v === "welcome" || bare;
   document.body.classList.toggle("no-nav", bare);
   if (side?.approved()) { // creators and brands get their own menus
     $("#nav").classList.toggle("many", side.tabs().length > 6); const here = !a ? v : `${v}/${/^(m|to)-/.test(a) ? "messages" : a}`;
@@ -337,10 +361,12 @@ function render(moved) {
   document.body.className = welcome ? "is-welcome" : v === "studio" ? "in-studio" : v === "brands" ? "in-studio in-brands" : QUIZ.alone(v) ? "setup" : "";
   if (v === "studio") $("#bar").innerHTML = `<a class="studiologo" href="#studio" aria-label="glo studio">${LOGO()}<span>for creators</span></a><a class="leave" href="#home">Back to glo</a>`;
   else if (v === "brands") $("#bar").innerHTML = `<a class="studiologo" href="#brands" aria-label="glo for brands">${LOGO()}<span>for brands</span></a><a class="leave" href="#home">Back to glo</a>`;
+  else if (INFO.includes(v)) $("#bar").innerHTML = `<a href="#welcome" aria-label="glo, first page">${LOGO()}</a><a class="leave" href="#${ACCOUNT.user() || S.joined ? "home" : "welcome"}">Back to glo</a>`;
   else if (QUIZ.alone(v)) $("#bar").innerHTML = `<a href="#welcome" aria-label="glo, first page">${LOGO()}</a>${v === "membership" ? `<a class="leave" href="#match">Back to the forms</a>` : ACCOUNT.user() ? btn("Log out", "logout", "", "text") : `<a class="leave" href="#welcome">Back</a>`}`;
-  else $("#bar").innerHTML = welcome ? `<a href="#about" data-act="about">About and privacy</a>` : `<a href="#welcome" aria-label="glo, first page">${LOGO()}</a><div class="baricons" id="baricons"></div>`;
+  else $("#bar").innerHTML = welcome ? `<a href="#about">About</a><a href="#faq">FAQ</a>` : `<a href="#welcome" aria-label="glo, first page">${LOGO()}</a><div class="baricons" id="baricons"></div>`;
   drawNav();
   $("#main").innerHTML = V[v](a);
+  $("#foot").hidden = !welcome && !INFO.includes(v); if (!$("#foot").hidden) $("#foot").innerHTML = footer();
   if (v === "tryon") TRY.shown();
   if (v === "drops") MEMBER.seenDrops();
   STUDIO.shown(v === "studio" ? a : "-"); BRANDS.shown(v === "brands" ? a : "-");
@@ -362,11 +388,11 @@ function addItems(ids) {
 }
 const refresh = () => (route()[0] === "tryon" ? (TRY.refresh(), drawNav(), save()) : render());
 const ACT = {
+  belt() { beltStopped = !beltStopped; $(".belt").classList.toggle("stopped", beltStopped); $(".beltstop").setAttribute("aria-pressed", beltStopped); },
   skip() { $("#main").focus(); $("#main").scrollIntoView(); },
-  about() { $("#about").scrollIntoView(); },
-  privacy() { if (route()[0] !== "welcome") location.hash = "welcome"; setTimeout(() => $("#privacy").scrollIntoView(), 50); },
   ...ACCOUNT.actions,
   ...QUIZ.actions,
+  ...DESIGN.actions,
   ...TRY.actions,
   ...MEMBER.actions,
   ...RUNWAY.actions,
@@ -415,14 +441,13 @@ document.addEventListener("click", (e) => {
 /* ---------- Forms ---------- */
 document.addEventListener("input", (e) => {
   const t = e.target;
-  if (t.id === "budget") $("#budgetout").textContent = money(+t.value);
   if (["email", "age", "feedback"].includes(t.id)) showError(t, "");
   if (t.id === "email") { $("#agerow").hidden = !t.value.trim(); if ($("#feedback-error").textContent) showError($("#feedback"), ""); } // the age question is only about the email
   if (t.closest("#meform")) {
     const d = new FormData($("#meform"));
     S.name = d.get("name").trim(); S.bio = d.get("bio").trim(); S.vibes = d.getAll("vibes"); S.cats = d.getAll("cats");
     for (const k of ["bg", "hair", "hc", "skin", "top", "badge"]) S.look[k] = d.get(k) ?? S.look[k];
-    $("#mecard").innerHTML = meCard(); $("#facepick").innerHTML = avatar({ ...S.look, badge: "", bg: "#fbf9f5" }); save();
+    $("#mecard").innerHTML = meCard(); $("#facepick").innerHTML = avatar({ ...S.look, badge: "", bg: "#fbf9f5" }); if (["hc", "skin", "top"].includes(t.name)) redrawHair(S.look); save();
   }
 });
 function showError(input, text) {

@@ -4,7 +4,7 @@
 const TRY = (() => {
   const W = 900, H = 1200;
   const MODELS = [["m1", "fair skin, long hair", true], ["m2", "medium skin, long hair", true], ["m3", "tan skin, short hair"], ["m4", "deep skin, coily hair tied back"]];
-  const BY_SKIN = { "#f0d3bd": 0, "#e9c7ab": 0, "#d2a27c": 1, "#a87350": 1, "#8f5f43": 3, "#5e3d2c": 3 };
+  const BY_SKIN = { "#f0d3bd": 0, "#e9c7ab": 0, "#d2a27c": 1, "#a87350": 1, "#8f5f43": 3, "#5e3d2c": 3, "#f8e3d6": 0, "#e0b58d": 0, "#c68f62": 1, "#b98f63": 1, "#9a6238": 3, "#7a4a2e": 3, "#4a2d20": 3, "#3a241b": 3 };
   const ORDER = ["sneakers", "jeans", "tee", "hoodie", "glow", "blush", "lips", "waves"];
   const T = { items: [], sel: null, adj: {}, close: true, src: "model", model: null, stream: null, shade: {} }; // shade: colors picked under the picture, by product
   const colorOf = (id) => (MEMBER.level > 1 && SHADES.colored(id) && (SHADES.list(id).find((s) => s.name === T.shade[id]) || SHADES.best(id))?.hex) || prod(id).c;

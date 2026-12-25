@@ -36,7 +36,7 @@ document.getElementById("drawings").innerHTML = '<svg width="0" height="0" aria-
 const art = (p, cls = "") => p.photo ? `<img class="art photo ${cls}" src="products/${p.id}.webp" width="480" height="480" alt="" decoding="sync">` : `<svg class="art ${cls}" viewBox="0 0 60 60" style="--c:${p.c}" aria-hidden="true"><use href="#${p.art}"/></svg>`;
 
 // The logo is drawn, not typed. The three letters sit close together on purpose, and the tail of the g ends in a spark.
-const LOGO = (cls = "") => `<svg class="logo ${cls}" viewBox="-10 0 264 252" role="img" aria-label="glo"><g fill="none" stroke="currentColor" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"><circle cx="58" cy="106" r="45"/><path d="M103 64v100c0 28-13 44-35 47M132 13v138"/><circle cx="198" cy="106" r="45" fill="var(--pink)"/><path d="M74 199.500C65 201.500 58 203.500 46 206v12c10 2 18 3.300 26 3.400Z" fill="currentColor" stroke="none"/><path d="M40.300 178c4 22 11 29 33 33-22 4-29 11-33 33-4-22-11-29-33-33 22-4 29-11 33-33Z" fill="var(--pink)" stroke-width="12"/></g></svg>`;
+const LOGO = (cls = "") => `<svg class="logo ${cls}" viewBox="-10 0 264 252" role="img" aria-label="glo"><g fill="none" stroke="currentColor" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"><circle cx="58" cy="106" r="45"/><path d="M103 64v90M132 13v138"/><circle cx="198" cy="106" r="45" fill="var(--pink)"/><path d="M92.500 152v10c0 20-4 31-13.500 37.300C71.500 204.300 63 204.500 54 199v24.500c5-4 9-6 15-6 30-.5 44.500-24 44.500-55.500v-10Z" fill="currentColor" stroke="none"/><path d="M40.300 178c4 22 11 29 33 33-22 4-29 11-33 33-4-22-11-29-33-33 22-4 29-11 33-33Z" fill="var(--pink)" stroke-width="12"/></g></svg>`;
 
 const BADGES = {
   sun: '<circle cx="40" cy="40" r="13"/><path d="M40 14v6M40 60v6M14 40h6M60 40h6M22 22l4 4M54 54l4 4M58 22l-4 4M26 54l-4 4"/>',
@@ -45,32 +45,72 @@ const BADGES = {
   wave: '<path d="M14 34c9-10 17-10 26 0s17 10 26 0M14 48c9-10 17-10 26 0s17 10 26 0"/>',
 };
 
-function hairBack(s) {
-  if (s === "long") return '<path d="M19 66C14 28 22 14 40 14s26 14 21 52Z"/>';
-  if (s === "bob") return '<path d="M20 50C16 26 24 14 40 14s24 12 20 36Z"/>';
-  if (s === "curly") return '<path d="M22 56c-9-1-10-11-5-15-5-6-1-14 5-15 0-9 10-14 18-11 8-3 18 2 18 11 6 1 10 9 5 15 5 4 4 14-5 15Z"/>';
-  if (s === "bun") return '<circle cx="40" cy="12" r="8"/><path d="M25 38c-3-16 5-22 15-22s18 6 15 22Z"/>';
-  if (s === "scarf") return '<path d="M18 70C16 30 22 13 40 13s24 17 22 57Z"/>';
-  return '<path d="M25 36c-4-15 5-21 15-21s19 6 15 21Z"/>';
-}
+// Hair, scarves and wraps for the profile drawing. Each one: its name, what goes behind the head, and what goes over the forehead.
+// "h" is the hair color and "k" the skin. The server keeps its own list of these names, in netlify/lib/creators.js.
+const FRINGE = (h) => `<path d="M26 37c0-18 28-18 28 0-4-3-7-6-8-10-5 5-13 6-16 5-2 1-3 3-4 5Z" fill="${h}"/>`;
+const HAIRLINE = (h) => `<path d="M26 37c0-19 28-19 28 0-2-6-6-9.500-14-9.500S28 31 26 37Z" fill="${h}"/>`;
+const solid = (d) => (h) => `<path d="${d}" fill="${h}"/>`;
+const strands = (d, w, more = "") => (h) => `<path d="${d}" fill="none" stroke="${h}" stroke-width="${w}" stroke-linecap="round"/>${more ? `<path d="${more}" fill="${h}"/>` : ""}`;
+const folds = (d) => `<path d="${d}" fill="none" stroke="#3b352f" stroke-opacity=".3" stroke-width="1.300" stroke-linecap="round"/>`;
+const CROWN = "M24 40C21 22 28 14 40 14s19 8 16 26Z", CURLS = "M22 56c-9-1-10-11-5-15-5-6-1-14 5-15 0-9 10-14 18-11 8-3 18 2 18 11 6 1 10 9 5 15 5 4 4 14-5 15Z";
+const rings = (list) => (h) => list.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${h}"/>`).join("");
+const ROWS = "M33 17c-3 3-5 8-6 14M38 15.500c-2 4-3 7-3.500 11.500M42 15.500c2 4 3 7 3.500 11.500M47 17c3 3 5 8 6 14";
+const HAIRDOS = {
+  long: ["Long", solid("M19 66C14 28 22 14 40 14s26 14 21 52Z"), FRINGE],
+  wavy: ["Wavy", solid("M20 67c-7-5 1-10-3-16s2-9 1-15c0-15 9-22 22-22s22 7 22 22c-1 6 5 9 1 15s4 11-3 16Z"), FRINGE],
+  bangs: ["Bangs", solid("M19 66C14 28 22 14 40 14s26 14 21 52Z"), solid("M25.500 37c-1-20 30-20 29 0l-2-3c-7 1.500-18 1.500-25 0Z")],
+  bob: ["Bob", solid("M20 50C16 26 24 14 40 14s24 12 20 36Z"), FRINGE],
+  curly: ["Short curls", solid(CURLS), FRINGE],
+  longcurls: ["Long curls", rings([[24, 24, 9], [33, 17, 8], [47, 17, 8], [56, 24, 9], [18, 34, 8], [62, 34, 8], [17, 45, 8], [63, 45, 8], [18, 56, 8], [62, 56, 8], [23, 64, 7], [57, 64, 7], [40, 30, 17]]), (h) => HAIRLINE(h) + rings([[30, 27, 4], [36, 24, 4], [43, 24, 4], [50, 27, 4]])(h)],
+  afro: ["Afro", rings([[40, 30, 24]]), HAIRLINE],
+  coils: ["Coils", rings([[26, 27, 6], [30, 20, 6], [38, 16, 6], [46, 17, 6], [52, 23, 6], [54, 30, 5], [25, 34, 5], [40, 26, 13]]), (h) => HAIRLINE(h) + rings([[31, 26, 3.500], [37, 24, 3.500], [43, 24, 3.500], [49, 26, 3.500]])(h)],
+  puffs: ["Puffs", (h) => rings([[21, 19, 11], [59, 19, 11]])(h) + solid(CROWN)(h), (h) => HAIRLINE(h) + folds("M40 15v12")],
+  locs: ["Locs", strands("M27 24c-6 8-7 22-7 42M32 20c-7 10-6 26-6 48M53 24c6 8 7 22 7 42M48 20c7 10 6 26 6 48M23 28c-7 8-8 18-8 32M57 28c7 8 8 18 8 32", 4.600, CROWN), (h) => HAIRLINE(h) + folds("M33 17c-2 3-4 6-5 11M40 15v12M47 17c2 3 4 6 5 11")],
+  braids: ["Braids", (h) => strands("M25 32c-5 10-4 22-3 38M55 32c5 10 4 22 3 38", 7.500, CROWN)(h) + folds("M19 42l6 3M19 48l6 3M19 54l6 3M19 60l6 3M61 42l-6 3M61 48l-6 3M61 54l-6 3M61 60l-6 3"), (h) => HAIRLINE(h) + folds("M40 15v12")],
+  cornrows: ["Cornrows", solid(CROWN), (h, k) => HAIRLINE(h) + `<path d="${ROWS}" fill="none" stroke="${k}" stroke-width="1.200" stroke-linecap="round"/>`],
+  bun: ["Bun", (h) => `<circle cx="40" cy="12" r="8" fill="${h}"/>` + solid("M25 38c-3-16 5-22 15-22s18 6 15 22Z")(h), FRINGE],
+  ponytail: ["Ponytail", (h) => solid("M50 17c14-4 20 8 16 22-2 8-1 14-6 21-7-8-3-16-5-24-1-7-3-12-5-19Z")(h) + solid(CROWN)(h), HAIRLINE],
+  pigtails: ["Pigtails", (h) => solid("M25 27c-13-2-15 12-12 21 1 5 0 9 4 14 6-6 4-12 6-18ZM55 27c13-2 15 12 12 21-1 5 0 9-4 14-6-6-4-12-6-18Z")(h) + solid(CROWN)(h), (h) => HAIRLINE(h) + folds("M40 15v12")],
+  short: ["Short", solid("M25 36c-4-15 5-21 15-21s19 6 15 21Z"), FRINGE],
+  fade: ["Fade", (h) => `<path d="M25.500 38c-2-12 3-19 14.500-19s16.500 7 14.500 19Z" fill="${h}" opacity=".5"/>`, solid("M27.500 29c-1-13 5-16 12.500-16s13.500 3 12.500 16c-4-3-21-3-25 0Z")],
+  buzz: ["Buzz cut", solid("M26 37c-2-14 4-19 14-19s16 5 14 19Z"), (h) => `<g opacity=".75">${HAIRLINE(h)}</g>`],
+  bald: ["No hair", () => "", () => ""],
+  scarf: ["Hijab or scarf", solid("M18 70C16 30 22 13 40 13s24 17 22 57Z"), () => ""],
+  headwrap: ["Headwrap", (h) => rings([[36, 11, 7], [45, 11, 7]])(h) + solid("M24 38C18 20 28 11 40 11s22 9 16 27Z")(h), (h) => solid("M25 35c-3-22 33-22 30 0-7-7-23-7-30 0Z")(h) + folds("M27 29c6-6 14-9 22-13M31 18c8 1 16 5 22 11")],
+  turban: ["Turban", solid("M22 36C14 14 28 8 40 8s26 6 18 28Z"), (h) => solid("M24 35C18 13 30 9 40 9s22 4 16 26c-4-6-10-8-16-12-6 4-12 6-16 12Z")(h) + folds("M40 23c-6-5-11-5-16-2M40 23c6-5 11-5 16-2M40 18c-5-5-9-5-13-4M40 18c5-5 9-5 13-4")],
+};
+const isDark = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return r * .3 + g * .59 + b * .11 < 88; };
 function avatar(l, cls = "") {
   if (l.badge) return `<svg class="avatar ${cls}" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="40" fill="${l.bg}"/><g fill="none" stroke="#3b352f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${BADGES[l.badge]}</g></svg>`;
-  const scarf = l.hair === "scarf";
+  const [, back, front] = HAIRDOS[l.hair] || HAIRDOS.short;
   return `<svg class="avatar ${cls}" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="40" fill="${l.bg}"/>
-  <g fill="${l.hc}">${hairBack(l.hair)}</g>
+  ${back(l.hc, l.skin)}
   <path d="M15 71c4-10 13-13 25-13s21 3 25 13a40 40 0 0 1-50 0Z" fill="${l.top}"/>
-  ${scarf ? `<path d="M26 40c0 26 28 26 28 0v20c-8 8-20 8-28 0Z" fill="${l.hc}"/>` : `<path d="M35 48v11c0 5 10 5 10 0V48" fill="${l.skin}"/>`}
+  ${l.hair === "scarf" ? `<path d="M26 40c0 26 28 26 28 0v20c-8 8-20 8-28 0Z" fill="${l.hc}"/>` : `<path d="M35 48v11c0 5 10 5 10 0V48" fill="${l.skin}"/>`}
   <path d="M27 36c0-15 26-15 26 0 0 12-6 18-13 18s-13-6-13-18Z" fill="${l.skin}"/>
-  ${scarf ? "" : `<path d="M26 37c0-18 28-18 28 0-4-3-7-6-8-10-5 5-13 6-16 5-2 1-3 3-4 5Z" fill="${l.hc}"/>`}
-  <g fill="none" stroke="#3b352f" stroke-width="1.8" stroke-linecap="round"><path d="M35 39h.01M45 39h.01M37 46c2 1.800 4 1.800 6 0"/></g></svg>`;
+  ${front(l.hc, l.skin)}
+  <g fill="none" stroke="${isDark(l.skin) ? "#f3dfd3" : "#3b352f"}" stroke-width="1.8" stroke-linecap="round"><path d="M35 39h.01M45 39h.01M37 46c2 1.800 4 1.800 6 0"/></g></svg>`;
 }
 
 // Tote: back handle, then items (HTML), then front.
 const TOTE_BACK = '<svg class="tote-back" viewBox="0 0 400 420" aria-hidden="true"><path d="M125 210C125 78 275 78 275 210" fill="none" stroke="#c9bfb2" stroke-width="11"/></svg>';
-const TOTE_FRONT = `<svg class="tote-front" viewBox="0 0 400 420" aria-hidden="true"><g stroke="#3b352f" stroke-width="2" stroke-linejoin="round">
-  <path d="M34 205h332l-26 190a18 18 0 0 1-18 15H78a18 18 0 0 1-18-15Z" fill="#fbf9f5"/>
-  <path d="M42 262h316l-6 44H48ZM54 350h292l-6 45a18 18 0 0 1-18 15H78a18 18 0 0 1-18-15Z" fill="#f3dad7"/>
-  <path d="M112 268v-52C112 88 288 88 288 216v52h-14v-52c0-108-148-108-148 0v52Z" fill="#e8c3b6"/></g></svg>`;
+// "d" is a design from cleanTote in data.js, which only lets known colors and letters through.
+const BODY = "M34 205h332l-26 190a18 18 0 0 1-18 15H78a18 18 0 0 1-18-15Z";
+const MOTIFS = {
+  checks: [44, '<path d="M0 0h22v22H0ZM22 22h22v22H22Z"/>'],
+  dots: [40, '<circle cx="10" cy="10" r="6.500"/><circle cx="30" cy="30" r="6.500"/>'],
+  hearts: [60, '<path d="M15 25C6 18 3 14 3 9.500 3 3 12 2 15 8c3-6 12-5 12 1.500 0 4.500-3 8.500-12 15.500ZM45 55c-9-7-12-11-12-15.500 0-6.500 9-7.500 12-1.500 3-6 12-5 12 1.500 0 4.500-3 8.500-12 15.500Z"/>'],
+  stars: [60, '<path d="M15 2c1.600 8 5 11.400 13 13-8 1.600-11.400 5-13 13-1.600-8-5-11.400-13-13 8-1.600 11.400-5 13-13ZM45 32c1.600 8 5 11.400 13 13-8 1.600-11.400 5-13 13-1.600-8-5-11.400-13-13 8-1.600 11.400-5 13-13Z"/>'],
+};
+let motifs = 0; // each drawing needs its own pattern id
+function toteFront(d) {
+  const [size, shape] = MOTIFS[d.pattern] || [], id = `motif${++motifs}`;
+  return `<svg class="tote-front" viewBox="0 0 400 420" aria-hidden="true">${shape ? `<defs><pattern id="${id}" width="${size}" height="${size}" patternUnits="userSpaceOnUse" x="20" y="211"><g fill="${d.accent}">${shape}</g></pattern></defs>` : ""}<g stroke="#3b352f" stroke-width="2" stroke-linejoin="round">
+  <path d="${BODY}" fill="${d.body}"/>
+  ${shape ? `<path d="${BODY}" fill="url(#${id})"/>` : d.pattern === "stripes" ? `<path d="M42 262h316l-6 44H48ZM54 350h292l-6 45a18 18 0 0 1-18 15H78a18 18 0 0 1-18-15Z" fill="${d.accent}"/>` : ""}
+  <path d="M112 268v-52C112 88 288 88 288 216v52h-14v-52c0-108-148-108-148 0v52Z" fill="${d.handle}"/>
+  ${d.letters ? `<rect x="150" y="222" width="100" height="58" rx="14" fill="#fbf9f5"/><rect x="156" y="228" width="88" height="46" rx="9" fill="none" stroke-width="1.500" stroke-dasharray="5 4"/>` : ""}</g>${d.letters ? `<text x="200" y="263" text-anchor="middle" font-family="Figtree, sans-serif" font-size="33" font-weight="600" letter-spacing="1" fill="#3b352f">${d.letters}</text>` : ""}</svg>`;
+}
 
 const ICONS = {
   home: '<path d="m4 11 8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1Z"/>',

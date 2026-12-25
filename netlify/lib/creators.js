@@ -68,7 +68,7 @@ export function contactIn(s) {
 }
 export const NO_CONTACT = "Leave out links, usernames, phone numbers and ways to talk outside glo.";
 
-const LOOK = { skin: /^#[0-9a-f]{6}$/i, hc: /^#[0-9a-f]{6}$/i, top: /^#[0-9a-f]{6}$/i, bg: /^#[0-9a-f]{6}$/i, hair: /^(long|bob|curly|bun|short|scarf)$/ };
+const LOOK = { skin: /^#[0-9a-f]{6}$/i, hc: /^#[0-9a-f]{6}$/i, top: /^#[0-9a-f]{6}$/i, bg: /^#[0-9a-f]{6}$/i, hair: /^(long|wavy|bangs|bob|curly|longcurls|afro|coils|puffs|locs|braids|cornrows|bun|ponytail|pigtails|short|fade|buzz|bald|scarf|headwrap|turban)$/ };
 const some = (list, from, max = from.length) => (Array.isArray(list) ? from.filter((x) => list.includes(x)).slice(0, max) : []);
 export function cleanPage(p) {
   const looks = (Array.isArray(p?.looks) ? p.looks : []).slice(0, 12).map((l) => ({ id: /^[0-9a-f-]{36}$/.test(l?.id) ? l.id : crypto.randomUUID(), title: line(l?.title, 40), note: line(l?.note, 140), items: productIds(l?.items).slice(0, 6), paid: l?.paid === true })).filter((l) => l.title && l.items.length > 1);

@@ -4,7 +4,7 @@ const MEMBER = (() => {
   const PRICE = { 1: "$1.99", 2: "$4.99" };
   const OCCASIONS = ["School", "Weekend", "Party", "Vacation", "Picture day"];
   const TRY_KEY = "glo-free-try", SEEN_KEY = "glo-drops-seen";
-  const blank = () => ({ level: 0, ready: false, failed: false, practice: false, payments: null, adult: false, creator: false, paying: 0, status: null, renewsAt: null, ending: false, questions: [], prices: [] });
+  const blank = () => ({ level: 0, ready: false, failed: false, practice: false, payments: null, adult: false, creator: false, paying: 0, status: null, renewsAt: null, ending: false, questions: [], prices: [], designs: {} });
   let M = blank(), asking = 0, newTote = false, busy = false;
   const stored = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } };
@@ -96,10 +96,10 @@ const MEMBER = (() => {
     <div id="parentstep" tabindex="-1" hidden></div>
     <div class="plans">
       <section class="plan"><h2>Level 1</h2><p class="cost"><b>${PRICE[1]}</b> a month</p>
-        <ul class="why"><li>Unlimited try-ons, on a model, your photo or the camera</li></ul>${joinButton(1)}</section>
-      <section class="plan top2"><div class="planpic"><img src="tryon/runway-hall.webp" alt="An AI-made runway with pink curtains and an audience on both sides" width="900" height="1200"></div>
+        <ul class="why"><li>Unlimited try-ons, on a model, your photo or the camera</li><li>Design your tote: pattern, colors and your initials</li></ul>${joinButton(1)}</section>
+      <section class="plan top2"><p class="ribbon">Best value</p><div class="planpic"><img src="tryon/runway-hall.webp" alt="An AI-made runway with pink curtains and an audience on both sides" width="900" height="1200"></div>
         <div><h2>Level 2</h2><p class="cost"><b>${PRICE[2]}</b> a month</p>
-        <ul class="why"><li>Everything in Level 1</li><li>Walk your outfit down an AI-made runway</li><li>${M.level > 1 ? `<a href="#shades">Help finding your best makeup shades</a>` : "Help finding your best makeup shades"}</li><li>Price drops, with their own members-only tab</li><li>Separate totes for school, parties, trips and more</li><li>Send questions to creators</li></ul>${joinButton(2)}</div></section>
+        <ul class="why"><li>Everything in Level 1</li><li>Walk your outfit down an AI-made runway</li><li>${M.level > 1 ? `<a href="#shades">Help finding your best makeup shades</a>` : "Help finding your best makeup shades"}</li><li>Price drops, with their own members-only tab</li><li>Separate totes for school, parties, trips and more, each with its own design</li><li>Send questions to creators</li></ul>${joinButton(2)}</div></section>
     </div>`;
 
   async function join(level, parent) {
@@ -199,7 +199,7 @@ const MEMBER = (() => {
 
   return {
     api, load, sync, flush, canWear, locked, gate, page, toteTabs, dropsPage, seenDrops, unseen, ask, locks,
-    get level() { return M.level; }, get ready() { return M.ready; }, get free() { return free; },
+    get level() { return M.level; }, get designs() { return M.designs; }, get ready() { return M.ready; }, get free() { return free; },
     tote: () => (M.level > 1 ? current() : null),
     clear() { M = blank(); waiting.clear(); newTote = false; },
     settings: () => (ACCOUNT.user() && M.ready ? `<section class="account"><h2>Membership</h2><p>${M.failed ? "We couldn’t check your membership." : M.level ? `${M.creator ? "You have Level 2 for free as a creator" : `You’re on Level ${M.level}${M.practice ? ", for practice" : ""}`}.` : "You don’t have one yet."}</p><div class="row accountrow"><a class="btn small" href="#membership">${M.level ? "See your membership" : "See memberships"}</a></div></section>` : ""),
